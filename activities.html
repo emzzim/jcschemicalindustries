@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Recent news, events, and activities from JCS Chemical Industries Inc.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Activities | JCS Chemical Industries">
+    <meta property="og:description" content="News, conventions, and community events from JCS.">
+    <meta property="og:image" content="images/logo/logored.png">
+    <title>Activities | JCS Chemical Industries</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap"
+        rel="stylesheet">
+
+    <!-- Open Graph — updated dynamically by JS when an article is opened -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="JCS Chemical Industries">
+    <meta property="og:title" content="JCS Activities">
+    <meta property="og:description" content="Events, seminars, and industry engagements by JCS Chemical Industries.">
+    <meta property="og:image" content="images/header/activities.jpg">
+    <meta property="og:url" content="">
+
+    <style>
+        .events-section {
+            padding: 4.5rem 0;
+            background: var(--white);
+        }
+
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .event-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-gray);
+            cursor: pointer;
+            transition: transform .35s cubic-bezier(.4,0,.2,1), box-shadow .35s cubic-bezier(.4,0,.2,1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .event-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .event-card-image {
+            width: 100%;
+            aspect-ratio: 16/10;
+            background: #e8e8e8;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .event-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .img-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+            color: #bbb;
+            font-size: .82rem;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .event-card-body {
+            padding: 1.4rem 1.5rem 1.6rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .event-meta {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            margin-bottom: .6rem;
+            flex-wrap: wrap;
+        }
+
+        .event-date {
+            font-size: .82rem;
+            color: var(--medium-gray);
+        }
+
+        .event-category {
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--primary-red);
+            background: rgba(227, 20, 27, .08);
+            padding: .2rem .6rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+
+        .event-location {
+            font-size: .8rem;
+            color: var(--medium-gray);
+            margin-bottom: .5rem;
+            display: flex;
+            align-items: center;
+            gap: .3rem;
+        }
+
+        .event-location::before {
+            content: '📍';
+            font-size: .75rem;
+        }
+
+        .event-card-body h3 {
+            font-size: 1.05rem;
+            margin-bottom: .5rem;
+            line-height: 1.4;
+        }
+
+        .event-card-body p {
+            font-size: .9rem;
+            line-height: 1.65;
+            color: var(--medium-gray);
+            flex: 1;
+        }
+
+        .event-read-more {
+            margin-top: 0.25rem;
+            font-size: .88rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            transition: gap .2s;
+        }
+
+        .event-card:hover .event-read-more {
+            gap: .6rem;
+        }
+
+        /* Article */
+        #article-view {
+            display: none;
+            background: var(--white);
+        }
+
+        .article-hero {
+            width: 100%;
+            aspect-ratio: 16/7;
+            background: #e0e0e0;
+            overflow: hidden;
+        }
+
+        .article-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .article-content-wrap {
+            padding: 3.5rem 0 4rem;
+        }
+
+        .article-breadcrumb {
+            font-size: .82rem;
+            color: var(--medium-gray);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            flex-wrap: wrap;
+        }
+
+        .article-breadcrumb a {
+            color: var(--primary-red);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .article-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .article-category-tag {
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--primary-red);
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: .55rem;
+        }
+
+        .article-header h1 {
+            color: #161A1D;
+            font-size: clamp(1.6rem, 4vw, 2.5rem);
+            line-height: 1.2;
+            margin-bottom: .6rem;
+            letter-spacing: -.4px;
+        }
+
+        .article-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: .86rem;
+            color: var(--medium-gray);
+            margin-bottom: 2.5rem;
+        }
+
+        .article-meta-location::before {
+            content: '📍';
+            margin-right: .3rem;
+        }
+
+        .article-body h2 {
+            font-size: 1.45rem;
+            color: var(--primary-red);
+            margin: 2rem 0 .7rem;
+        }
+
+        .article-body h3 {
+            font-size: 1.15rem;
+            color: #161A1D;
+            margin: 1.5rem 0 .45rem;
+        }
+
+        .article-body h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #161A1D;
+            margin: 1.2rem 0 .35rem;
+        }
+
+        .article-body p {
+            font-size: 1rem;
+            line-height: 1.85;
+            text-align: justify;
+            color: #444;
+            margin-bottom: 1.2rem;
+        }
+
+        .article-divider {
+            border: none;
+            border-top: 1px solid var(--border-gray);
+            margin: 2.5rem 0;
+        }
+
+        .article-share {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            flex-wrap: wrap;
+        }
+
+        .share-label {
+            font-size: .84rem;
+            font-weight: 700;
+            color: var(--medium-gray);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .share-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .5rem 1.1rem;
+            border-radius: 8px;
+            border: none;
+            font-family: var(--font-primary);
+            font-size: .85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity .2s, transform .15s;
+            text-decoration: none;
+            line-height: 1;
+        }
+
+        .share-btn:hover {
+            opacity: .85;
+            transform: translateY(-1px);
+        }
+
+        .share-btn.fb {
+            background: #1877F2;
+            color: #fff;
+        }
+
+        .share-btn.li {
+            background: #0A66C2;
+            color: #fff;
+        }
+
+        .share-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .related-section {
+            padding: 3rem 0 4.5rem;
+            background: var(--light-gray);
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        @media(max-width:900px) {
+
+            .events-grid,
+            .related-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:580px) {
+
+            .events-grid,
+            .related-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo/logoplain.png" alt="JCS Logo" class="logo">
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item" id="productsNavItem">
+                    <a href="products.html" class="nav-link">Products <span class="nav-arrow">▼</span></a>
+                    <ul class="dropdown-l1" id="productsDropdown">
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="vitamins">Vitamins <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="vitamins-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="vitamins-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="vitamins-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="basemixes">Basemixes</a></li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="antibiotics">Antibiotics <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="antibiotics-premix">Premixes</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="feed-additives">Feed Additives</a></li>
+                        <li><a href="products.html" data-filter="disinfectants">Disinfectants</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="activities.html" class="nav-link active">Activities</a></li>
+                <li class="nav-item"><a href="facilities.html" class="nav-link">Facilities</a></li>
+                <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <img src="images/header/activities.jpg" alt="JCS Activities" class="page-header-image">
+        <div class="page-header-overlay"></div>
+        <div class="page-header-content">
+            <div class="container">
+                <h1 class="animate-on-scroll">JCS Activities</h1>
+                <p class="animate-on-scroll">Events, seminars, and industry engagements attended by JCS Chemical
+                    Industries</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- EVENTS LIST -->
+    <div id="events-view">
+        <section class="events-section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Events &amp; Engagements</h2>
+                    <p>Explore the events, trade shows, and industry gatherings where JCS actively participates.</p>
+                </div>
+                <div class="events-grid reveal-stagger" id="eventsGrid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ARTICLE VIEW -->
+    <div id="article-view">
+        <div class="article-hero">
+            <img id="articleHeroImg" src="" alt="">
+        </div>
+        <section class="article-content-wrap">
+            <div class="container">
+                <nav class="article-breadcrumb" aria-label="Breadcrumb">
+                    <a href="activities.html" onclick="closeArticle();return false;">Activities</a>
+                    <span>›</span>
+                    <span id="articleBreadcrumb"></span>
+                </nav>
+                <div class="article-header">
+                    <p class="article-category-tag" id="articleCategory"></p>
+                    <h1 id="articleTitle"></h1>
+                    <div class="article-meta-row">
+                        <span id="articleDate"></span>
+                        <span class="article-meta-location" id="articleLocation" style="display:none"></span>
+                    </div>
+                </div>
+                <div class="article-body" id="articleBody"></div>
+                <hr class="article-divider">
+                <div class="article-share">
+                    <span class="share-label">Share:</span>
+                    <a id="shareFB" class="share-btn fb" href="#" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                        </svg>
+                        Share on Facebook
+                    </a>
+                    <a id="shareLI" class="share-btn li" href="#" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                            <rect x="2" y="9" width="4" height="12" />
+                            <circle cx="4" cy="4" r="2" />
+                        </svg>
+                        Share on LinkedIn
+                    </a>
+                </div>
+            </div>
+        </section>
+        <section class="related-section">
+            <div class="container">
+                <div class="section-header reveal" style="margin-bottom:2rem;">
+                    <h2>Related Events</h2>
+                </div>
+                <div class="related-grid reveal-stagger" id="relatedGrid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <div id="footer-placeholder"></div>
+
+    <script src="script.js"></script>
+
+    <!-- ── Activities: Firestore-backed data + render ── -->
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import {
+            collection, getDocs, query, orderBy
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const ACTIVITIES_CACHE_KEY = "jcs_activities_cache";
+        const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+        let events = {};
+
+        async function loadActivities() {
+            try {
+                const cached = JSON.parse(localStorage.getItem(ACTIVITIES_CACHE_KEY));
+                if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+                    events = cached.data;
+                    return;
+                }
+            } catch (_) { /* corrupt cache */ }
+
+            const snap = await getDocs(
+                query(collection(db, "activities"), orderBy("date", "desc"))
+            );
+            const out = {};
+            snap.forEach(docSnap => {
+                const a = docSnap.data();
+                out[docSnap.id] = {
+                    title:    a.title    || "",
+                    category: a.category || "",
+                    date:     a.dateLabel
+                              || (a.date?.toDate ? a.date.toDate().toLocaleDateString() : ""),
+                    location: a.location || "",
+                    image:    a.imageUrl || "",
+                    excerpt:  a.excerpt  || "",
+                    body:     a.body     || ""
+                };
+            });
+            events = out;
+
+            try {
+                localStorage.setItem(ACTIVITIES_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: events }));
+            } catch (_) { /* quota exceeded */ }
+        }
+
+        /* ── Card template (unchanged from legacy inline script) ── */
+        function cardHTML(id, e) {
+            return `<div class="event-card" onclick="openArticle('${id}')">
+            <div class="event-card-image">
+                <img src="${e.image}" alt="${e.title}"
+                     onerror="this.parentElement.innerHTML='<div class=img-placeholder>${e.title}</div>'">
+            </div>
+            <div class="event-card-body">
+                <div class="event-meta">
+                    <span class="event-date">${e.date}</span>
+                    <span class="event-category">${e.category}</span>
+                </div>
+                ${e.location ? `<p class="event-location">${e.location}</p>` : ''}
+                <h3>${e.title}</h3>
+                <span class="event-read-more">Read more →</span>
+            </div>
+        </div>`;
+        }
+
+        /* ── Article view (unchanged from legacy inline script) ── */
+        function openArticle(id) {
+            const e = events[id]; if (!e) return;
+            document.getElementById('articleHeroImg').src = e.image;
+            document.getElementById('articleHeroImg').alt = e.title;
+            document.getElementById('articleCategory').textContent = e.category;
+            document.getElementById('articleTitle').textContent = e.title;
+            document.getElementById('articleDate').textContent = e.date;
+            document.getElementById('articleBreadcrumb').textContent = e.title;
+            document.getElementById('articleBody').innerHTML = e.body;
+
+            const locEl = document.getElementById('articleLocation');
+            if (e.location) { locEl.textContent = e.location; locEl.style.display = ''; }
+            else locEl.style.display = 'none';
+
+            const url = encodeURIComponent(window.location.href.split('?')[0].split('#')[0]);
+            document.getElementById('shareFB').href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
+            document.getElementById('shareLI').href = `https://www.linkedin.com/sharing/share-offsite/?url=${url}`;
+
+            const ogTitle = document.querySelector('[property="og:title"]');
+            const ogDesc  = document.querySelector('[property="og:description"]');
+            const ogImg   = document.querySelector('[property="og:image"]');
+            if (ogTitle) ogTitle.setAttribute('content', e.title);
+            if (ogDesc)  ogDesc.setAttribute('content',  e.excerpt || '');
+            if (ogImg)   ogImg.setAttribute('content',   e.image);
+
+            const related = Object.entries(events).filter(([k]) => k !== id).slice(0, 3);
+            document.getElementById('relatedGrid').innerHTML =
+                related.map(([k, r]) => cardHTML(k, r)).join('');
+
+            document.getElementById('events-view').style.display = 'none';
+            document.getElementById('article-view').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeArticle() {
+            document.getElementById('article-view').style.display = 'none';
+            document.getElementById('events-view').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* Expose to inline onclick handlers (modules don't leak globals). */
+        window.openArticle  = openArticle;
+        window.closeArticle = closeArticle;
+
+        /* ── Boot: fetch, then render ── */
+        (async () => {
+            const grid = document.getElementById('eventsGrid');
+            if (grid) {
+                grid.innerHTML =
+                    '<p style="padding:2rem;text-align:center;color:#888;grid-column:1/-1">Loading events…</p>';
+            }
+            try {
+                await loadActivities();
+                if (grid) {
+                    const entries = Object.entries(events);
+                    grid.innerHTML = entries.length
+                        ? entries.map(([id, e]) => cardHTML(id, e)).join('')
+                        : '<p style="padding:2rem;text-align:center;color:#888;grid-column:1/-1">No events yet.</p>';
+                }
+            } catch (err) {
+                console.error('Failed to load activities from Firestore:', err);
+                if (grid) {
+                    grid.innerHTML =
+                        '<p style="padding:2rem;text-align:center;color:#c00;grid-column:1/-1">' +
+                        'Unable to load events. Please try again later.</p>';
+                }
+            }
+        })();
+    </script>
+</body>
+
+</html>

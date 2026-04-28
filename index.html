@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="JCS Chemical Industries Inc. — Philippine manufacturer of animal health and nutrition products for swine and poultry.">
+    <meta name="keywords" content="animal health Philippines, livestock nutrition, swine pharmaceuticals, poultry feed additives, JCS Chemical">
+    <meta name="author" content="JCS Chemical Industries Inc.">
+
+    <!-- Open Graph / social share -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="JCS Chemical Industries Inc.">
+    <meta property="og:description" content="Philippine manufacturer of animal health and nutrition products for swine and poultry.">
+    <meta property="og:image" content="images/logo/logored.png">
+    <meta property="og:url" content="https://jcschem.com/">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>Home | JCS</title>
+
+    <!-- Performance: preconnect to third-party origins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap"
+        rel="stylesheet">
+
+    <!-- JSON-LD: Organization structured data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "JCS Chemical Industries, Inc.",
+      "url": "https://jcschem.com/",
+      "logo": "https://jcschem.com/images/logo/logored.png",
+      "description": "Philippine manufacturer of animal health and nutrition products for swine and poultry.",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "12th Floor, Suite 1206 Antel Global Corporate Center, Julia Vargas Avenue, Ortigas Center",
+        "addressLocality": "Pasig City",
+        "postalCode": "1605",
+        "addressCountry": "PH"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+63-2-8687-4052",
+        "contactType": "customer service",
+        "email": "info@jcschem.com"
+      },
+      "sameAs": [
+        "https://www.facebook.com/jcschem",
+        "https://www.linkedin.com/company/jcs-chemical-industries-inc/"
+      ]
+    }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo/logoplain.png" alt="JCS Logo" class="logo">
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item" id="productsNavItem">
+                    <a href="products.html" class="nav-link">Products <span class="nav-arrow">▼</span></a>
+                    <ul class="dropdown-l1" id="productsDropdown">
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="vitamins-and-minerals">Vitamins and Minerals <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="vitamins-and-minerals-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="vitamins-and-minerals-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="vitamins-and-minerals-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="antibiotics">Antibiotics <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="antibiotics-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="antiparasitics">Anti-Parasitics <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="antiparasitics-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="antiparasitics-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="antiparasitics-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="feed-additives">Feed Additives <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="feed-additives-growth-modifiers">Growth Modifiers</a></li>
+                                <li><a href="products.html" data-filter="feed-additives-flavors">Flavors</a></li>
+                                <li><a href="products.html" data-filter="feed-additives-toxin-binders">Toxin Binders</a></li>
+                                <li><a href="products.html" data-filter="feed-additives-preservatives">Preservatives</a></li>
+                                <li><a href="products.html" data-filter="feed-additives-acidifiers">Acidifiers</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="basemixes">Basemixes</a></li>
+                        <li><a href="products.html" data-filter="disinfectants">Disinfectants</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="activities.html" class="nav-link">Activities</a></li>
+                <li class="nav-item"><a href="facilities.html" class="nav-link">Facilities</a></li>
+                <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ══ Hero Section ══ -->
+    <section class="hero">
+        <video id="heroVideo" class="hero-vid" autoplay muted playsinline poster="">
+            <source src="videos/company.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 id="heroTitle">Welcome to JCS!</h1>
+            <h5 id="heroSubtext">JCS's core businesses are the manufacture and distribution of locally blended
+                animal health and nutrition products, and the trade of imported products.</h5>
+            <a href="about.html" class="btn btn-primary btn-lg">
+                Know More <span style="margin-left:2px">→</span>
+            </a>
+        </div>
+        <!-- Organic wave divider bottom -->
+    </section>
+
+    <!-- ══ Why Choose Section ══ -->
+    <section class="why-choose">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Why Choose JCS Chemical?</h2>
+                <p>Setting standards in animal pharmaceutical solutions</p>
+            </div>
+            <div class="features-grid reveal-stagger">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <img src="images/icons/white/icons8-laboratory-50.png" alt="Research icon" class="icon-img">
+                    </div>
+                    <h3>Scientific Excellence</h3>
+                    <p>Formulated through rigorous research and development processes</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <img src="images/icons/white/icons8-quality-50.png" alt="Quality icon" class="icon-img">
+                    </div>
+                    <h3>Quality Assurance</h3>
+                    <p>BAI, FPA, and FDA compliant warehousing and manufacturing</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <img src="images/icons/white/icons8-trusted-50.png" alt="Trust icon" class="icon-img">
+                    </div>
+                    <h3>Trusted Partner</h3>
+                    <p>Working with farms and distributors across the region</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <img src="images/icons/white/icons8-complaint-50.png" alt="Regulatory icon" class="icon-img">
+                    </div>
+                    <h3>Regulatory Control</h3>
+                    <p>All products meet regulatory standards and certifications</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wave divider into CTA section -->
+        <div class="section-wave" style="bottom:-1px">
+            <svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,35 C480,70 960,0 1440,35 L1440,70 L0,70 Z"
+                      fill="#e3141b" fill-opacity="0.97"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ══ CTA / About Section ══ -->
+    <section class="cta-section">
+        <!-- Wave divider top (mirrors bottom of previous section) -->
+        <div class="section-wave section-wave--top">
+            <svg viewBox="0 0 1440 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,35 C480,0 960,70 1440,35 L1440,0 L0,0 Z"
+                      fill="#f4f5f7" fill-opacity="1"/>
+            </svg>
+        </div>
+
+        <div class="cta-content reveal">
+            <div class="cta-text">
+                <h2>About JCS</h2>
+                <p>JCS's core businesses are the manufacture and distribution of locally blended animal health and
+                    nutrition products, and the trade of imported products. JCS also caters to clients
+                    requiring custom-made products to suit their needs and specifications.</p>
+                <p>Veterinary and animal nutrition technical supports are valuable services that JCS offers to its
+                    patrons nationwide. Equipped with experience from years of running GSD Marketing, an affiliate
+                    company, the owners had a glimpse of a more lucrative undertaking for JCS.</p>
+                <a href="about.html" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,0.7);color:#fff;margin-top:0.5rem">
+                    Our Story →
+                </a>
+            </div>
+            <img src="images/misc/index.PNG" class="cta-logo reveal-right" alt="JCS facility">
+        </div>
+
+        <!-- Wave divider bottom into featured -->
+        <div class="section-wave" style="bottom:-1px">
+            <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z"
+                      fill="#fdfcfc" fill-opacity="1"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ══ Featured Products Preview ══ -->
+    <section class="featured-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Our Products</h2>
+                <p>Discover our comprehensive range of animal health solutions</p>
+            </div>
+            <div class="product-preview-grid reveal-stagger" id="featuredProductsGrid">
+                <!-- Rendered from Firestore site_config/homepage -->
+            </div>
+            <div style="text-align:center;margin-top:3rem" class="reveal">
+                <a href="products.html" class="btn btn-primary btn-lg">View All Products →</a>
+            </div>
+        </div>
+
+        <!-- Wave into video section -->
+        <div class="section-wave" style="bottom:-1px">
+            <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,30 C720,60 1440,0 1440,30 L1440,60 L0,60 Z"
+                      fill="#f4f5f7" fill-opacity="0.9"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ══ Warehouse Video ══ -->
+    <div style="background:var(--light-gray);padding:1rem 0 4rem;position:relative">
+        <video src="videos/warehouse.mp4" class="standalone-video reveal" autoplay muted playsinline loop controls></video>
+    </div>
+
+    <!-- Footer -->
+    <div id="footer-placeholder"></div>
+
+    <script src="script.js"></script>
+
+    <!-- ── Homepage dynamic content (Firestore) ── -->
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import {
+            doc, getDoc, collection, getDocs
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const CACHE_KEY    = "jcs_homepage_cache";
+        const CACHE_TTL_MS = 60 * 60 * 1000;
+
+        async function loadHomepage() {
+            try {
+                const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+                if (cached && Date.now() - cached.ts < CACHE_TTL_MS) return cached.data;
+            } catch (_) {}
+
+            const cfgSnap    = await getDoc(doc(db, "site_config", "homepage"));
+            const cfg        = cfgSnap.exists() ? cfgSnap.data() : {};
+            const featuredIds = (cfg.featuredProductIds || []).slice(0, 6);
+
+            let products = [];
+            if (featuredIds.length) {
+                const allSnap = await getDocs(collection(db, "products"));
+                const map = new Map();
+                allSnap.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+                products = featuredIds.map(id => map.get(id)).filter(Boolean);
+            }
+
+            const data = { heroTitle: cfg.heroTitle || "", heroSubtext: cfg.heroSubtext || "", products };
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+            return data;
+        }
+
+        function labelForCategory(catId) {
+            const labels = {
+                "vitamins-and-minerals": "Vitamins and Minerals",
+                "antibiotics":           "Antibiotics",
+                "antiparasitics":        "Anti-Parasitics",
+                "anti-inflammatory":     "Anti-Inflammatory",
+                "feed-additives":        "Feed Additives",
+                "basemixes":             "Basemixes",
+                "lactose-supplements":   "Lactose Supplements",
+                "rehydrating-agents":    "Rehydrating Agents",
+                "disinfectants":         "Disinfectants"
+            };
+            return labels[catId] || catId || "";
+        }
+
+        function esc(s = "") {
+            return String(s).replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        function renderFeatured(products) {
+            const grid = document.getElementById("featuredProductsGrid");
+            if (!grid) return;
+            if (!products.length) { grid.innerHTML = ""; return; }
+            grid.innerHTML = products.map(p => {
+                const img = p.imageUrl
+                    ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" class="icon-img products" loading="lazy">`
+                    : `<div class="img-placeholder">${esc(p.name)}</div>`;
+                return `<div class="product-preview-card">
+                    <div class="preview-icon">${img}</div>
+                    <h3>${esc(p.name)}</h3>
+                    <p>${esc(labelForCategory(p.category))}</p>
+                    <a href="products.html" class="preview-link">View Products →</a>
+                </div>`;
+            }).join("");
+        }
+
+        (async () => {
+            try {
+                const data = await loadHomepage();
+                if (data.heroTitle) {
+                    const el = document.getElementById("heroTitle");
+                    if (el) el.textContent = data.heroTitle;
+                }
+                if (data.heroSubtext) {
+                    const el = document.getElementById("heroSubtext");
+                    if (el) el.textContent = data.heroSubtext;
+                }
+                renderFeatured(data.products);
+            } catch (err) {
+                console.error("Failed to load homepage settings:", err);
+            }
+        })();
+    </script>
+</body>
+
+</html>

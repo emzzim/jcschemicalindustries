@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /admin.js
+Disallow: /migrate.html
+Disallow: /firebase-config.js
+
+Sitemap: https://jcschem.com/sitemap.xml

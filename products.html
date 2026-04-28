@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse JCS Chemical's catalog: antibiotics, vitamins and minerals, anti-parasitics, anti-inflammatories, feed additives, and disinfectants for swine and poultry.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Products | JCS Chemical Industries">
+    <meta property="og:description" content="Premium animal health and nutrition solutions for swine and poultry.">
+    <meta property="og:image" content="images/logo/logored.png">
+    <title>Products | JCS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="products-page">
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo/logoplain.png" alt="JCS Logo" class="logo">
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item" id="productsNavItem">
+                    <a href="products.html" class="nav-link active">Products <span class="nav-arrow">▼</span></a>
+                    <ul class="dropdown-l1" id="productsDropdown">
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="vitamins-and-minerals">Vitamins and Minerals<span
+                                    class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="vitamins-and-minerals-premixes">Premixes</a>
+                                </li>
+                                <li><a href="products.html" data-filter="vitamins-and-minerals-powders">Water Soluble
+                                        Powders</a></li>
+                                <li><a href="products.html" data-filter="vitamins-and-minerals-oral-solutions">Oral
+                                        Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="antibiotics">Antibiotics<span
+                                    class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="antibiotics-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-powders">Water Soluble Powders</a>
+                                </li>
+                                <li><a href="products.html" data-filter="antibiotics-oral-solutions">Oral Solutions</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="antiparasitics">Anti-Parasitics<span
+                                    class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="antiparasitics-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="antiparasitics-powders">Water Soluble Powders</a>
+                                </li>
+                                <li><a href="products.html" data-filter="antiparasitics-oral-solutions">Oral Solutions</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="anti-inflammatory">Anti-Inflammatory<span
+                                    class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="anti-inflammatory-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="anti-inflammatory-powders">Water Soluble Powders</a>
+                                </li>
+                                <li><a href="products.html" data-filter="anti-inflammatory-oral-solutions">Oral Solutions</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="feed-additives">Feed Additives<span
+                                    class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="feed-additives-growth-modifiers">Growth Modifiers</a></li>
+                                <li><a href="products.html" data-filter="feed-additives-flavors">Flavors</a>
+                                </li>
+                                <li><a href="products.html" data-filter="feed-additives-toxin-binders">Toxin Binders</a>
+                                </li>
+                                <li><a href="products.html" data-filter="feed-additives-preservatives">Preservatives</a>
+                                </li>
+                                <li><a href="products.html" data-filter="feed-additives-acidifiers">Acidifiers</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="basemixes">Basemixes</a></li>
+                        <li><a href="products.html" data-filter="lactose-supplements">Lactose Supplements</a></li>
+                        <li><a href="products.html" data-filter="rehydrating-agents">Rehydrating Agents</a></li>
+                        <li><a href="products.html" data-filter="disinfectants">Disinfectants</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="activities.html" class="nav-link">Activities</a></li>
+                <li class="nav-item"><a href="facilities.html" class="nav-link">Facilities</a></li>
+                <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <img src="images/header/products.png" alt="JCS Products" class="page-header-image">
+        <div class="page-header-overlay"></div>
+        <div class="page-header-content">
+            <div class="container">
+                <h1 class="animate-on-scroll">Our Products</h1>
+                <p class="animate-on-scroll">Premium animal health and nutrition solutions for swine and poultry</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mobile sidebar toggle -->
+    <div class="prd-mobile-bar">
+        <button class="prd-filter-btn" id="sidebarToggle" aria-label="Open filter menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="7" y1="12" x2="21" y2="12" />
+                <line x1="11" y1="18" x2="21" y2="18" />
+            </svg>
+            Filter Products
+        </button>
+        <span class="prd-active-label" id="mobileActiveLabel">All Products</span>
+    </div>
+
+    <!-- Sidebar backdrop (mobile) -->
+    <div class="prd-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ── Products Layout ── -->
+    <div class="prd-layout">
+
+        <!-- Sidebar -->
+        <aside class="prd-sidebar" id="prdSidebar" aria-label="Product categories">
+            <div class="prd-sidebar-inner">
+
+                <!-- Search -->
+                <div class="prd-sidebar-search">
+                    <input type="text" id="productSearch" class="prd-search-input" placeholder="Search products…"
+                        autocomplete="off">
+                    <svg class="prd-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                </div>
+
+                <!-- Clear filter -->
+                <button class="prd-clear-btn" id="clearFilterBtn" style="display:none" onclick="clearFilter()">
+                    ✕ Clear filter
+                </button>
+
+                <!-- Nav tree — built by JS -->
+                <nav class="prd-nav-tree" id="sidebarNav" aria-label="Category navigation"></nav>
+
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="prd-main" id="prdMain">
+            <!-- Category sections rendered by JS -->
+            <div id="productsHier"></div>
+            <!-- Search results -->
+            <div id="searchResults" style="display:none">
+                <p class="prd-results-label" id="searchResultsTitle"></p>
+                <div class="prd-cards-grid" id="searchResultsGrid"></div>
+                <p class="prd-no-results" id="searchNoResults" style="display:none">No products match your search.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- ══ Product Detail Modal ══ -->
+    <div class="prd-modal-overlay" id="prdModal" role="dialog" aria-modal="true" aria-labelledby="modalProductName">
+        <div class="prd-modal-box" id="prdModalBox">
+            <button class="prd-modal-close" id="prdModalClose" aria-label="Close">✕</button>
+            <div class="prd-modal-body">
+                <div class="prd-modal-img-wrap">
+                    <img id="modalImg" src="" alt="" class="prd-modal-img">
+                </div>
+                <div class="prd-modal-info">
+                    <span class="prd-modal-type" id="modalType"></span>
+                    <h3 class="prd-modal-name" id="modalProductName"></h3>
+                    <div class="prd-modal-detail-row">
+                        <span class="prd-modal-label">description</span>
+                        <span class="prd-modal-value" id="modaldescription"></span>
+                    </div>
+                    <div class="prd-modal-detail-row">
+                        <span class="prd-modal-label">Pharmaceutical Form</span>
+                        <span class="prd-modal-value" id="modalForm"></span>
+                    </div>
+                    <div class="prd-modal-detail-row prd-modal-indication">
+                        <span class="prd-modal-label">Indication</span>
+                        <span class="prd-modal-value" id="modalIndication"></span>
+                    </div>
+                    <div class="prd-modal-detail-row">
+                        <span class="prd-modal-label">Storage</span>
+                        <span class="prd-modal-value" id="modalStorage"></span>
+                    </div>
+                    <div class="prd-modal-detail-row">
+                        <span class="prd-modal-label">Packaging</span>
+                        <span class="prd-modal-value" id="modalPackaging"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div id="footer-placeholder"></div>
+
+    <script src="script.js"></script>
+
+    <!-- ── Firestore bootstrap (loads products, then triggers render) ── -->
+    <script type="module">
+        try {
+            await window.loadProductDataFromFirestore();
+            /* If DOMContentLoaded already fired, render now; otherwise
+               the DOMContentLoaded handler in script.js will see the
+               populated productData and render on its own. */
+            if (document.readyState !== 'loading') {
+                window.__jcsRenderProducts && window.__jcsRenderProducts();
+            }
+        } catch (err) {
+            console.error('Failed to load products from Firestore:', err);
+            const hier = document.getElementById('productsHier');
+            if (hier) {
+                hier.innerHTML =
+                    '<p style="padding:2rem;text-align:center;color:#c00">' +
+                    'Unable to load products. Please try again later.</p>';
+            }
+        }
+    </script>
+</body>
+
+</html>

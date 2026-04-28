@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == "owner";
+    }
+
+    match /products/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /activities/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /facilities/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /contact_messages/{doc} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /site_config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /site_content/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /audit_log/{doc} {
+      allow create: if isAdmin();
+      allow read: if isOwner();
+      allow update, delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if isOwner();
+    }
+  }
+}

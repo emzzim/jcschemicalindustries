@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Migrate Legacy Products → Firestore | JCS Admin</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: #1a1d24;
+            --panel-2: #232730;
+            --border: #2d323d;
+            --text: #e6e8ec;
+            --muted: #8a93a3;
+            --accent: #e23a3a;
+            --accent-2: #ff6b6b;
+            --ok: #3ecf8e;
+            --warn: #f1c40f;
+            --err: #ff5a5a;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        .wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+        h1 { margin: 0 0 .25rem; font-size: 1.5rem; }
+        .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: .9rem; }
+        .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+        .panel h2 { margin: 0 0 .75rem; font-size: 1rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+        .login-form { display: flex; flex-direction: column; gap: .75rem; max-width: 360px; }
+        .login-form input { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: .55rem .75rem; font-size: .95rem; }
+        .login-form input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+        .btn { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: .6rem 1.1rem; font-size: .92rem; font-weight: 600; cursor: pointer; transition: background .15s; }
+        .btn:hover { background: var(--accent-2); }
+        .btn:disabled { background: #444; cursor: not-allowed; }
+        .btn.secondary { background: var(--panel-2); border: 1px solid var(--border); }
+        .btn.secondary:hover { background: #2d323d; }
+        .btn.danger { background: var(--err); }
+        .opts { display: flex; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .opt { display: flex; align-items: center; gap: .5rem; background: var(--panel-2); padding: .5rem .8rem; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+        .opt input { accent-color: var(--accent); }
+        .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+        .progress-outer { background: var(--panel-2); border-radius: 6px; height: 10px; overflow: hidden; margin: 1rem 0 .5rem; border: 1px solid var(--border); }
+        .progress-inner { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width .2s ease; }
+        .progress-label { color: var(--muted); font-size: .82rem; }
+        .log { background: #0a0c10; border: 1px solid var(--border); border-radius: 6px; padding: .9rem 1rem; font-family: "Cascadia Code", Consolas, "Courier New", monospace; font-size: .78rem; line-height: 1.55; max-height: 480px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+        .log .ok { color: var(--ok); }
+        .log .warn { color: var(--warn); }
+        .log .err { color: var(--err); }
+        .log .info { color: #79b8ff; }
+        .log .muted { color: var(--muted); }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin: 1rem 0; }
+        .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: .9rem; text-align: center; }
+        .stat-num { display: block; font-size: 1.5rem; font-weight: 700; }
+        .stat-label { display: block; font-size: .72rem; text-transform: uppercase; color: var(--muted); letter-spacing: .05em; margin-top: .15rem; }
+        .stat-num.ok { color: var(--ok); }
+        .stat-num.warn { color: var(--warn); }
+        .stat-num.err { color: var(--err); }
+        .error-box { background: #3a1010; border: 1px solid #7a2020; color: #ffcaca; padding: .6rem .9rem; border-radius: 6px; font-size: .85rem; margin-top: .5rem; }
+        .hidden { display: none !important; }
+        .danger-zone { margin-top: 2rem; padding: 1rem; background: #1e0f10; border: 1px dashed #6b2020; border-radius: 8px; }
+        .danger-zone h2 { color: var(--err); }
+        code { background: var(--panel-2); padding: .1rem .35rem; border-radius: 3px; font-size: .85em; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>JCS Legacy Product Migrator</h1>
+    <p class="sub">One-shot importer for the 77-product legacy catalog. Delete this file after use.</p>
+
+    <!-- ── Login gate ── -->
+    <section class="panel" id="loginPanel">
+        <h2>Admin Login Required</h2>
+        <form class="login-form" id="loginForm">
+            <input type="email" id="email" placeholder="admin@email.com" autocomplete="email" required>
+            <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+            <button type="submit" class="btn">Log in</button>
+            <div class="error-box hidden" id="loginErr"></div>
+        </form>
+    </section>
+
+    <!-- ── Migration console ── -->
+    <section class="panel hidden" id="consolePanel">
+        <h2>Migration Console</h2>
+        <div class="sub" id="userBadge"></div>
+
+        <div class="opts">
+            <label class="opt">
+                <input type="checkbox" id="optDryRun" checked>
+                <span><strong>Dry Run</strong> — simulate without writing</span>
+            </label>
+            <label class="opt">
+                <input type="checkbox" id="optSkipImages">
+                <span><strong>Skip Images</strong> — text-only, faster</span>
+            </label>
+            <label class="opt">
+                <input type="checkbox" id="optForce">
+                <span><strong>Force</strong> — run even if products exist</span>
+            </label>
+        </div>
+
+        <div class="stats">
+            <div class="stat"><span class="stat-num" id="statTotal">77</span><span class="stat-label">Total</span></div>
+            <div class="stat"><span class="stat-num ok" id="statDone">0</span><span class="stat-label">Written</span></div>
+            <div class="stat"><span class="stat-num warn" id="statWarn">0</span><span class="stat-label">Warnings</span></div>
+            <div class="stat"><span class="stat-num err" id="statErr">0</span><span class="stat-label">Errors</span></div>
+        </div>
+
+        <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+        <div class="progress-label" id="progressLabel">Ready.</div>
+
+        <div class="actions">
+            <button class="btn" id="btnRun">Start Migration</button>
+            <button class="btn secondary" id="btnClear">Clear Log</button>
+            <button class="btn secondary" id="btnLogout">Logout</button>
+        </div>
+
+        <h2 style="margin-top:1.5rem">Log</h2>
+        <div class="log" id="log"></div>
+
+        <div class="danger-zone">
+            <h2>Danger Zone</h2>
+            <p class="sub" style="margin-bottom:.75rem">Delete every document in the <code>products</code> collection. Use only if you need to start over.</p>
+            <button class="btn danger" id="btnPurge">Purge all products</button>
+        </div>
+    </section>
+</div>
+
+<script type="module">
+import { auth, db, storage } from "./firebase-config.js";
+import {
+    onAuthStateChanged, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+    collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, query, limit
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+    ref, uploadBytes, getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+/* ══════════════════════════════════════════════════════════
+   LEGACY PRODUCT DATA — 77 records recovered from script.js
+   Bare subcats will be rewritten to prefixed form at migrate time.
+   ══════════════════════════════════════════════════════════ */
+const LEGACY_PRODUCTS = [
+    /* VITAMINS AND MINERALS — Premixes */
+    { id: 1, name: "Acrasin Plus Poultry Mineral Premix", category: "vitamins-and-minerals", subcat: "premixes", type: "Poultry", description: "Mineral Premix", form: "Powder", indication: "Multi-mineral preparation specific for poultry to enhance growth, improve feed efficiency and prevent mineral deficiencies.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Drum 25 kg", image: "images/products/premixes/pack/ACRASIN PLUS POULTRY.png" },
+    { id: 2, name: "Acrasin Plus Swine Mineral Premix", category: "vitamins-and-minerals", subcat: "premixes", type: "Swine", description: "Mineral Premix", form: "Powder", indication: "Multi-mineral preparation specific for swine to enhance growth, improve feed efficiency and prevent mineral deficiencies.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Drum 25 kg", image: "images/products/premixes/pack/ACRASIN PLUS SWINE.png" },
+    { id: 3, name: "Baltramin Poultry Multimix", category: "vitamins-and-minerals", subcat: "premixes", type: "Poultry", description: "Vitamin & Mineral Powder Premix", form: "Powder", indication: "Multivitamins and minerals for poultry to enhance growth, improve feed efficiency and prevent deficiencies.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Drum 25 kg", image: "images/products/premixes/pack/BALTRAMIN POULTRY MULTIMIX.png" },
+    { id: 4, name: "Baltramin Swine Multimix", category: "vitamins-and-minerals", subcat: "premixes", type: "Swine", description: "Vitamin & Mineral Powder Premix", form: "Powder", indication: "Multivitamins and minerals for swine to enhance growth, improve feed efficiency and prevent deficiencies.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Drum 25 kg", image: "images/products/premixes/pack/BALTRAMIN SWINE MULTIMIX.png" },
+    { id: 5, name: "Aner C L-Ascorbic Acid-2 Phosphate", category: "vitamins-and-minerals", subcat: null, type: "Poultry, Swine, Fish", description: "Vitamin C Powder Premix", form: "Powder", indication: "Vitamin C participates in oxidation and reduction processes. Increases the animal's resistance to infections.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "Kraft Bag 20 kg", image: "" },
+
+    /* VITAMINS AND MINERALS — Water Soluble Powders */
+    { id: 6, name: "Baltra B-Complex", category: "vitamins-and-minerals", subcat: "powders", type: "Poultry and Swine", description: "Vitamin B complex", form: "Powder", indication: "Prevention and treatment of vitamin B deficiency: nervous disorders, depression of growth, decreased appetite, anemia, rough coat.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 7, name: "Enertox Plus", category: "vitamins-and-minerals", subcat: "powders", type: "Poultry and Swine", description: "Performance Enhancer", form: "Powder", indication: "To maintain or improve health, fertility and overall production performance in the face of stress conditions.", storage: "Store in a cool, dry place. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 8, name: "Oxifor", category: "vitamins-and-minerals", subcat: "powders", type: "Poultry and Swine", description: "Vitamin Complex", form: "Powder", indication: "Vitamins A, E, and C for numerous physiological processes, maintenance of cellular integrity and immunostimulation.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 9, name: "Orovex", category: "vitamins-and-minerals", subcat: "powders", type: "Poultry and Swine", description: "Multivitamins + Electrolytes", form: "Powder", indication: "A Powder with significant levels of important vitamins and electrolytes for poultry and swine.", storage: "Store in a cool, dry place. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/powders/OROVEX WSP.png" },
+    { id: 10, name: "Rotamin Plus", category: "vitamins-and-minerals", subcat: "powders", type: "Poultry and Swine", description: "Vitamin Complex", form: "Powder", indication: "A soluble powder with high levels of important vitamins and amino acids for swine and poultry.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+
+    /* VITAMINS AND MINERALS — Oral Solutions */
+    { id: 11, name: "Baltra-B Complex (Liquid)", category: "vitamins-and-minerals", subcat: "oral-solutions", type: "Poultry and Swine", description: "Vitamin B Complex", form: "Suspension", indication: "Prevention and treatment of vitamin B deficiency symptoms: nervous disorders, paralysis, unsteady gait, depression of growth, anemia.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "1L bottle", image: "images/products/solutions/bottle/BALTRA-B COMPLEX LIQUID.png" },
+
+    /* ANTIBIOTICS — Premixes */
+    { id: 12, name: "Aditron", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial", form: "Powder", indication: "It is bacteriostatic and has a limited spectrum against aerobic pathogens but has full broad spectrum activity against anaerobes.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Drum 25 kg", image: "images/products/premixes/pack/ADITRON.png" },
+    { id: 13, name: "Amotral 20%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Amoxicillin exerts its bactericidal action by inhibiting transpeptidase activity and other peptidoglycan–active enzymes which catalyse cross linkage of the glycopeptide polymer units that from the bacterial cell wall.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/AMOTRAL.png" },
+    { id: 14, name: "Amotral 50%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Amoxicillin exerts its bactericidal action by inhibiting transpeptidase activity and other peptidoglycan–active enzymes which catalyse cross linkage of the glycopeptide polymer units that from the bacterial cell wall.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/AMOTRAL.png" },
+    { id: 15, name: "Doxystat 10%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Doxycycline exerts its bacteriostatic action by inhibiting protein synthesis by reversibly binding to 30S ribosomal subunits of susceptible organisms.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/DOXYSTAT10.png" },
+    { id: 16, name: "Florexcel 2%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Florexcel 2% is a broad spectrum antibacterial which exerts its action by inhibiting microbial synthesis. The effect is usually bacteriostatic but in higher doses is bactericidal.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/FLOREXCEL2.png" },
+    { id: 17, name: "Florexcel 4%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Florexcel 4% is a broad spectrum antibacterial which exerts its action by inhibiting microbial synthesis. The effect is usually bacteriostatic but in higher doses is bactericidal.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/FLOREXCEL4.png" },
+    { id: 18, name: "Florexcel 8%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Florexcel 8% is a broad spectrum antibacterial which exerts its action by inhibiting microbial synthesis. The effect is usually bacteriostatic but in higher doses is bactericidal.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/FLOREXCEL8.png" },
+    { id: 19, name: "Fumagen 10%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Tiamulin Hydrogen Fumarate exerts its anti-bacterial action by inhibiting protein synthesis in rapidly multiplying microbes. Tiamulin is regarded as bacteriostatic but at high concentrations may be bactericidal.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/FUMAGEN.png" },
+    { id: 20, name: "Oxanor 10%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial", form: "Powder", indication: "It inhibits bacterial enzyme DNA-gyrase, an enzyme essential for ATP dependent coiling and supercoiling of bacterial DNA.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/OXANOR10.png" },
+    { id: 21, name: "Oxytetracycline Hydrochloride", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Oxytetracycline is active against gram positive and gram negative bacteria, rickettsia, spirochetes, certain protozoa, and large viruses.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/OXYTETRACYCLINE HYDROCHLORIDE.png" },
+    { id: 22, name: "Robenidine Hydrochloride 6.6%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Anticoccidal/Anti-Infective", form: "Powder", indication: "Robenidine is a broad spectrum coccidiostat with a dual mode of action. A coccidiostatic activity in the late first-generation schizonts and a coccidiocidal activity on the second-generation schizonts.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/ROBENIDINE.png" },
+    { id: 23, name: "Tilmicosin Phosphate 10%", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "It is indicated for the control and treatment of swine respiratory infections associated with tilmicosin-susceptible micro-organisms such as Mycoplasma spp., Pasteurella multocida and Actinobacillus pleuropneumoniae.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "" },
+    { id: 24, name: "Toxi-curb", category: "antibiotics", subcat: "premixes", type: "Poultry and Swine", description: "Toxin Binder + Vitamins", form: "Powder", indication: "For the prevention and control of mycotoxicoses and enhancement of immune response by supplementation of multivitamins in swine and poultry.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Drum 25 kg", image: "" },
+
+    /* ANTIBIOTICS — Water Soluble Powders */
+    { id: 25, name: "Amocol", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Amoxicillin inhibits transpeptidase activity. Colistin disorganizes the outer membrane of gram negative bacteria.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 26, name: "Amotral 10%", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Amoxicillin inhibits transpeptidase activity and peptidoglycan active enzymes catalysing cross-linkage of bacterial cell wall.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 27, name: "Amotral 20% (Powder)", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Amoxicillin inhibits transpeptidase activity and peptidoglycan active enzymes catalysing cross-linkage of bacterial cell wall.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 28, name: "Britosal 48% (Powder)", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial", form: "Powder", indication: "Combination inhibits sequential steps in synthesis of folic acid and purines required for DNA synthesis.", storage: "Store in a cool, dry place not exceeding 25°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 29, name: "Cefadox 10% (Powder)", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial", form: "Powder", indication: "Inhibits mucopeptide synthesis in the cell wall, resulting in an osmotically defective cell barrier.", storage: "Store in a cool, dry place not exceeding 25°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 30, name: "Doxistat 10%", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial", form: "Powder", indication: "Bacteriostatic action by inhibiting protein synthesis through reversible binding to 30S ribosomal subunits.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 31, name: "Doxistat 20%", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial", form: "Powder", indication: "Bacteriostatic action by inhibiting protein synthesis through reversible binding to 30S ribosomal subunits.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 32, name: "Enestrol", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial", form: "Powder", indication: "A water soluble combination of antibacterials, vitamins and electrolytes for swine and poultry.", storage: "Store in a cool, dry place not exceeding 25°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 33, name: "Florexcel 10% (Powder)", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Poultry: Colibacillosis, Salmonellosis, Necrotic Enteritis. Swine: Enteric Colibacillosis, Salmonellosis, Clostridial Enteritis.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/powders/FLORFENICOL WSP.png" },
+    { id: 34, name: "Fumagen 10% (Powder)", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Tiamulin inhibits protein synthesis in rapidly multiplying microbes. Bacteriostatic but bactericidal at high concentrations.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 35, name: "Moscoprim", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Bacteriostatic action by inhibiting protein synthesis through reversible binding to 30S ribosomal units.", storage: "Store in a cool, dry place not exceeding 25°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/powders/MOSCOPRIM WSP.png" },
+    { id: 36, name: "Oxanor 10% (Powder)", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Norfloxacin inhibits bacterial DNA gyrase activity controlling DNA supercoiling. Rapid and concentration-dependent action.", storage: "Store in a cool, dry place. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/powders/OXANOR10 WSP.png" },
+    { id: 37, name: "Oxanor 20% (Powder)", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Norfloxacin inhibits bacterial DNA gyrase activity controlling DNA supercoiling. Rapid and concentration-dependent action.", storage: "Store in a cool, dry place. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/powders/OXANOR20 WSP.png" },
+    { id: 38, name: "Flumequine 10%", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Flumequine inhibits bacterial DNA gyrase activity, an enzyme which controls DNA supercoiling.", storage: "Store in a cool, dry place not exceeding 25°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+    { id: 39, name: "Chlortetracycline HCL", category: "antibiotics", subcat: "powders", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "Chlortetracycline exerts its antibacterial action by binding to 30S ribosome and inhibiting protein synthesis.", storage: "Store in a cool, dry place. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+
+    /* ANTIBIOTICS — Oral Solutions */
+    { id: 40, name: "Amotral 20% (Liquid)", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Liquid", indication: "Amoxicillin inhibits transpeptidase activity and peptidoglycan active enzymes catalysing cross-linkage of bacterial cell wall.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "1L bottle", image: "" },
+    { id: 41, name: "Britosal 48% (Liquid)", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Antibacterial", form: "Liquid", indication: "Combination inhibits sequential steps in synthesis of folic acid and purines required for DNA synthesis.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening. SHAKE WELL BEFORE USING.", packaging: "1L bottle", image: "" },
+    { id: 42, name: "Cefadox 10% (Liquid)", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Antibacterial", form: "Suspension", indication: "Cephalexin inhibits mucopeptide synthesis in the cell wall resulting in an osmotically defective cell barrier.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening. SHAKE WELL BEFORE USING.", packaging: "1L bottle", image: "images/products/solutions/bottle/CEFADOX10.png" },
+    { id: 43, name: "Diramin NCL", category: "antibiotics", subcat: "oral-solutions", type: "Swine", description: "Anti-Diarrheal", form: "Liquid", indication: "Broad spectrum antimicrobial combination of neomycin and colistin, effective against various enteric infections.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening. SHAKE WELL BEFORE USING.", packaging: "100 mL bottle", image: "images/products/solutions/bottle/DIRAMIN NCL.png" },
+    { id: 44, name: "Diramin NPK", category: "antibiotics", subcat: "oral-solutions", type: "Swine", description: "Anti-Diarrheal", form: "Liquid", indication: "Highly potent combination of Norfloxacin and adsorbents Pectin and Kaolin, effective against enteric and systemic infections.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening. SHAKE WELL BEFORE USING.", packaging: "100 mL bottle", image: "images/products/solutions/bottle/DIRAMIN NPK.png" },
+    { id: 45, name: "Diramin TMS", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Anti-Diarrheal", form: "Liquid", indication: "Broad spectrum antimicrobial combination effective against a wide range of enteric and systemic infections.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening. SHAKE WELL BEFORE USING.", packaging: "100 mL bottle", image: "images/products/solutions/bottle/DIRAMIN TMS.png" },
+    { id: 46, name: "Doxystat 10% (Liquid)", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Liquid", indication: "Doxycycline exerts bacteriostatic action by inhibiting protein synthesis through reversible binding to 30S ribosomal subunits.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening. SHAKE WELL BEFORE USING.", packaging: "1L bottle", image: "" },
+    { id: 47, name: "Enroquinol 10%", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Liquid", indication: "Enrofloxacin inhibits bacterial DNA gyrase activity. Peak concentration reached 1–2 hours after oral ingestion.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "1L bottle", image: "images/products/solutions/bottle/ENROQUINOL10.png" },
+    { id: 48, name: "Florexcel 10% (Liquid)", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Liquid", indication: "Poultry: Colibacillosis, Salmonellosis, Necrotic Enteritis. Swine: Enteric Colibacillosis, Salmonellosis, Clostridial Enteritis.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "1L bottle", image: "" },
+    { id: 49, name: "Gentaplast 10%", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Antibacterial", form: "Liquid", indication: "Gentamycin exerts rapid bactericidal action on membrane-associated bacterial ribosome, interfering with protein synthesis.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "1L bottle", image: "images/products/solutions/bottle/GENTAPLAST10.png" },
+    { id: 50, name: "Oxanor 20% (Liquid)", category: "antibiotics", subcat: "oral-solutions", type: "Poultry and Swine", description: "Antibacterial", form: "Liquid", indication: "Norfloxacin inhibits bacterial DNA gyrase activity. Both rapid and concentration-dependent bacterial action.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "1L bottle", image: "" },
+
+    /* ANTI-INFLAMMATORY */
+    { id: 51, name: "Paracol 20%", category: "anti-inflammatory", subcat: "premixes", type: "Poultry and Swine", description: "Analgesic/Anti-Pyretic", form: "Powder", indication: "For symptomatic treatment of fever and pain related to viral and bacterial infections.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/premixes/pack/PARACOL20.png" },
+    { id: 52, name: "Paracol 10%", category: "anti-inflammatory", subcat: "powders", type: "Poultry and Swine", description: "Analgesic/Anti-Pyretic", form: "Powder", indication: "For symptomatic treatment of fever and pain related to viral and bacterial infections.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+
+    /* ANTI-PARASITICS */
+    { id: 53, name: "Vamisole 20%", category: "antiparasitics", subcat: "premixes", type: "Poultry and Swine", description: "Anthelmintic/Antiparasitic", form: "Powder", indication: "Broad spectrum anthelmintic. Works by paralyzing worms, impairing the parasite's ability to maintain its site in the gastrointestinal tract.", storage: "Store in a cool, dry place not exceeding 30°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/powders/VAMISOLE20 WSP.png" },
+    { id: 54, name: "Rysomin-C", category: "antiparasitics", subcat: "powders", type: "Poultry and Swine", description: "Antimalarial", form: "Powder", indication: "Active against malaria and leucozytozoonosis. Contains Vitamin K3 for blood clotting to prevent internal bleeding.", storage: "Store in a cool, dry place not exceeding 25°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/powders/RYSOMIN WSP.png" },
+    { id: 55, name: "Vamisole 10%", category: "antiparasitics", subcat: "powders", type: "Poultry and Swine", description: "Anthelmintic/Antiparasitic", form: "Powder", indication: "Broad spectrum anthelmintic. Works by paralyzing worms, impairing the parasite's ability to maintain its site in the gastrointestinal tract.", storage: "Store in a cool, dry place not exceeding 25°C. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "" },
+
+    /* FEED ADDITIVES — Premixes (non-growth) */
+    { id: 56, name: "Quinicol 24%", category: "feed-additives", subcat: "preservatives", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "It is indicated in swine for the control of post-wean diarrhea, salmonellosis, coccidiosis and in diarrhea of adult pigs.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/QUINICOL24.png" },
+    { id: 57, name: "Quinicol 60%", category: "feed-additives", subcat: "preservatives", type: "Poultry and Swine", description: "Antibacterial/Anti-Infective", form: "Powder", indication: "It is indicated in swine for the control of post-wean diarrhea, salmonellosis, coccidiosis and in diarrhea of adult pigs.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/QUINICOL60.png" },
+
+    /* FEED ADDITIVES — Growth Modifiers */
+    { id: 58, name: "Betacol", category: "feed-additives", subcat: "growth-modifiers", type: "Poultry, Swine, Fish", description: "Performance Enhancer Powder Premix", form: "Powder", indication: "Swine: reduction of fat accumulation. Poultry: increased breast meat yield. Prawns: feed attractant for improved feed intake.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 20 kg", image: "" },
+
+    /* FEED ADDITIVES — Flavors */
+    { id: 59, name: "Tecnaroma ZTA Herbal Mix", category: "feed-additives", subcat: "flavors", type: "Poultry and Swine", description: "Natural Appetizer Powder Premix", form: "Powder", indication: "Increases appetite by stimulating olfactory and gustatory organs. Improves feed intake, growth performance, and disease resistance.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "10 kg pail", image: "" },
+
+    /* FEED ADDITIVES — Toxin Binders */
+    { id: 60, name: "Xalidone", category: "feed-additives", subcat: "toxin-binders", type: "Poultry and Swine", description: "Toxinbinder Powder Premix", form: "Powder", indication: "A potent blend of Na bentonite and synthetic polymer PVPP which selectively adsorbs mycotoxins in solutions.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/XALIDONE.png" },
+    { id: 61, name: "Freebind", category: "feed-additives", subcat: "toxin-binders", type: "Poultry and Swine", description: "Toxinbinder Powder Premix", form: "Powder", indication: "Binds mycotoxins such as aflatoxin, zearalenone, ochratoxin by adsorption without binding vitamins or nutrients in the process.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/FREEBIND.png" },
+    { id: 62, name: "Toxirid", category: "feed-additives", subcat: "toxin-binders", type: "Poultry and Swine", description: "Toxinbinder Powder Premix", form: "Powder", indication: "A blend of naturally occurring minerals and a synthetic polymer designed to form complex with common mycotoxins.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "" },
+
+    /* FEED ADDITIVES — Preservatives */
+    { id: 63, name: "Dispersa-N Acid", category: "feed-additives", subcat: "acidifiers", type: "Swine and Poultry", description: "Feed Acidifer Powder Premix", form: "Liquid", indication: "For decreasing gastrointestinal tract pH providing favourable environment for better protein digestion and growth of good bacteria.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/DISPERSA-N ACID.png" },
+    { id: 64, name: "Distrodan", category: "feed-additives", subcat: "preservatives", type: "Poultry, Swine, Fish", description: "Feed Antimold Powder Premix", form: "Powder", indication: "Prevention and control of mold and fungal growth in feed and feed ingredients, preventing mycotoxin formation and spoilage.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/DISTRODAN.png" },
+    { id: 65, name: "Meditron", category: "feed-additives", subcat: "preservatives", type: "Poultry, Swine, Fish", description: "Feed Antimold Powder Premix", form: "Powder", indication: "Prevention and control of mold and fungal growth in feed and feed ingredients, preventing mycotoxin formation and spoilage.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/MEDITRON.png" },
+    { id: 66, name: "Glucotiox", category: "feed-additives", subcat: "preservatives", type: "Poultry, Swine, Fish", description: "Feed Antioxidant Powder Premix", form: "Powder", indication: "A blend of four antioxidants designed to synergistically cover a broader spectrum of activity compared to a single antioxidant.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/GLUCOTIOX.png" },
+
+    /* FEED ADDITIVES — Uncategorized */
+    { id: 67, name: "Animunin", category: "feed-additives", subcat: null, type: "Poultry and Swine", description: "Respiratory Tonic Powder Premix", form: "Powder", indication: "Phytogenic materials from Ayurvedic plant sources that enhance animals' resistance to respiratory diseases by improving the immune system.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 20 kg", image: "" },
+    { id: 68, name: "Halpofor", category: "feed-additives", subcat: "growth-modifiers", type: "Poultry and Swine", description: "Growth Enhancer", form: "Powder", indication: "Chromium is an integral component of Glucose Tolerance Factor and serves as a co-factor of Insulin. Chromium potentiates insulin activity in carbohydrates, fats and nucleic acid metabolism.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 25 kg", image: "images/products/premixes/pack/HALPOFOR.png" },
+
+    /* LACTOSE SUPPLEMENTS */
+    { id: 69, name: "Mixiporc", category: "lactose-supplements", subcat: null, type: "Swine", description: "Daily concentrate for piglet feed", form: "Powder", indication: "Mixiporc increases piglet weight and reduces the stress on the sow. It is customary to wean piglets at 4-5 weeks of age and often times can be done even sooner, so the sow can produce more piglets during the course of the year.", storage: "Store at room temperature not exceeding 30°C and protect from heat and sunlight.", packaging: "Kraft Bag 25 kg", image: "" },
+
+    /* REHYDRATING AGENTS */
+    { id: 70, name: "Electrolytes", category: "rehydrating-agents", subcat: null, type: "Poultry and Swine", description: "Electrolytes", form: "Powder", indication: "A Powder with significant levels of important electrolytes and energy sources for poultry and swine.", storage: "Store in a cool, dry place. Keep pack tightly closed after opening.", packaging: "1 kg pack", image: "images/products/powders/ELECTROLYTES WSP.png" },
+
+    /* BASEMIXES / MISC */
+    { id: 71, name: "Surfa Tid MX", category: "feed-additives", subcat: "growth-modifiers", type: "Poultry and Swine", description: "Immunopeptide", form: "Powder", indication: "It is advantageous as a feed additive due to its stability over a wide range of temperatures and pHs, in addition to the biodegradability and low toxicity that is common to many natural antimicrobials.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 20 kg", image: "" },
+    { id: 72, name: "Betacid Plus", category: "vitamins-and-minerals", subcat: "premixes", type: "Poultry and Swine", description: "Acidifier", form: "Powder", indication: "It induces acid condition in Gastro-intestinal tract and improve digestibility of protein.", storage: "Store at room temperature not exceeding 30°C and protect from heat and sunlight.", packaging: "Kraft Bag 25 kg", image: "" },
+    { id: 73, name: "B-Safe", category: "feed-additives", subcat: "growth-modifiers", type: "Poultry and Swine", description: "Growth Enhancer", form: "Powder", indication: "By attracting some potentially pathogenic bacteria and destructuring their membranes, it lowers the level of intestinal insult which equates to better nutrient absorption resulting in optimal overall growth performance in animals.", storage: "Store in a cool, dry place out of direct sunlight. Keep bag closed when not in use.", packaging: "Kraft Bag 20 kg", image: "" },
+
+    /* DISINFECTANTS */
+    { id: 74, name: "Apto-Zide", category: "disinfectants", subcat: null, type: "Poultry and Swine", description: "Aldehyde Base Disinfectant", form: "Liquid Concentrate", indication: "APTO-ZIDE is highly indicated for the disinfection of pig farms, poultry farms, hatcheries, feedmills, farm vehicles and equipments.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "5 L container", image: "images/products/disinfectants/bottle/APTO-ZIDE(2).png" },
+    { id: 75, name: "Lasto-Zide", category: "disinfectants", subcat: null, type: "Poultry and Swine", description: "Phenol Base Disinfectant", form: "Liquid Concentrate", indication: "LASTO-ZIDE is highly indicated for the disinfection of pig farms, poultry farms, hatcheries, feedmills, farm vehicles and equipments.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "5 L container", image: "images/products/disinfectants/bottle/LASTO-ZIDE(1).png" },
+    { id: 76, name: "Algo-Zide", category: "disinfectants", subcat: null, type: "Poultry and Swine", description: "QAC Base Disinfectant", form: "Liquid Concentrate", indication: "ALGO-ZIDE is highly indicated for the disinfection of pig farms, poultry farms, hatcheries, feedmills, farm vehicles and equipments.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "5 L container", image: "images/products/disinfectants/bottle/ALGO-ZIDE(3).png" },
+    { id: 77, name: "Alto-Zide", category: "disinfectants", subcat: null, type: "Poultry and Swine", description: "Iodine Base Disinfectant", form: "Liquid Concentrate", indication: "ALTO-ZIDE is highly indicated for the disinfection of pig farms, poultry farms, hatcheries, feedmills, farm vehicles and equipments.", storage: "Store in a cool, dark place out of direct sunlight. Keep bottle tightly sealed after opening.", packaging: "5 L container", image: "images/products/disinfectants/bottle/ALTO-ZIDE(2).png" }
+];
+
+/* Map legacy bare subcats to the canonical prefixed scheme. */
+const VALID_CATS = new Set([
+    "vitamins-and-minerals", "antibiotics", "antiparasitics", "anti-inflammatory",
+    "feed-additives", "basemixes", "lactose-supplements", "rehydrating-agents", "disinfectants"
+]);
+
+function normalizeSubcat(category, subcat) {
+    if (!subcat) return null;
+    if (subcat.startsWith(category + "-")) return subcat;  // already prefixed
+    return `${category}-${subcat}`;
+}
+
+function isLikelyBrokenImagePath(path) {
+    if (!path) return true;
+    const trimmed = path.trim();
+    if (!trimmed) return true;
+    if (trimmed === "images/products/" || trimmed === "images/products/.png") return true;
+    if (trimmed.endsWith("/.png") || trimmed.endsWith("/")) return true;
+    return false;
+}
+
+/* ══════════════════════════════════════════════════════════
+   UI ELEMENTS
+   ══════════════════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const logEl = $("#log");
+const statTotal = $("#statTotal");
+const statDone = $("#statDone");
+const statWarn = $("#statWarn");
+const statErr = $("#statErr");
+const progressBar = $("#progressBar");
+const progressLabel = $("#progressLabel");
+const btnRun = $("#btnRun");
+const btnClear = $("#btnClear");
+const btnLogout = $("#btnLogout");
+const btnPurge = $("#btnPurge");
+const loginPanel = $("#loginPanel");
+const consolePanel = $("#consolePanel");
+const userBadge = $("#userBadge");
+
+let counters = { done: 0, warn: 0, err: 0 };
+
+function log(msg, level = "info") {
+    const line = document.createElement("div");
+    line.className = level;
+    const ts = new Date().toLocaleTimeString();
+    line.textContent = `[${ts}] ${msg}`;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+}
+
+function resetCounters() {
+    counters = { done: 0, warn: 0, err: 0 };
+    statDone.textContent = "0";
+    statWarn.textContent = "0";
+    statErr.textContent = "0";
+    progressBar.style.width = "0%";
+    progressLabel.textContent = "Ready.";
+}
+
+function bumpCounter(key) {
+    counters[key]++;
+    if (key === "done") statDone.textContent = counters.done;
+    if (key === "warn") statWarn.textContent = counters.warn;
+    if (key === "err") statErr.textContent = counters.err;
+}
+
+statTotal.textContent = LEGACY_PRODUCTS.length;
+
+/* ══════════════════════════════════════════════════════════
+   AUTH
+   ══════════════════════════════════════════════════════════ */
+onAuthStateChanged(auth, user => {
+    if (user) {
+        loginPanel.classList.add("hidden");
+        consolePanel.classList.remove("hidden");
+        userBadge.textContent = `Signed in as ${user.email}`;
+    } else {
+        loginPanel.classList.remove("hidden");
+        consolePanel.classList.add("hidden");
+    }
+});
+
+$("#loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const errEl = $("#loginErr");
+    errEl.classList.add("hidden");
+    try {
+        await signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#password").value);
+    } catch (err) {
+        errEl.textContent = err?.message || "Login failed";
+        errEl.classList.remove("hidden");
+    }
+});
+
+btnLogout.addEventListener("click", () => signOut(auth));
+
+/* ══════════════════════════════════════════════════════════
+   IMAGE FETCH + UPLOAD
+   ══════════════════════════════════════════════════════════ */
+async function fetchLocalAsBlob(relPath) {
+    // Resolve relative to current page. Works under any local/remote host.
+    const res = await fetch(relPath);
+    if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${relPath}`);
+    return res.blob();
+}
+
+async function uploadImage(localPath, productName) {
+    const blob = await fetchLocalAsBlob(localPath);
+    const filename = localPath.split("/").pop() || `product.png`;
+    const safeName = filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
+    const path = `products/${Date.now()}_${safeName}`;
+    const sref = ref(storage, path);
+    await uploadBytes(sref, blob);
+    const url = await getDownloadURL(sref);
+    return { imageUrl: url, imagePath: path };
+}
+
+/* ══════════════════════════════════════════════════════════
+   MAIN MIGRATION
+   ══════════════════════════════════════════════════════════ */
+btnRun.addEventListener("click", async () => {
+    resetCounters();
+    logEl.innerHTML = "";
+
+    const dryRun = $("#optDryRun").checked;
+    const skipImages = $("#optSkipImages").checked;
+    const force = $("#optForce").checked;
+
+    log(`Mode: ${dryRun ? "DRY RUN" : "LIVE WRITE"}${skipImages ? " · SKIP IMAGES" : ""}${force ? " · FORCE" : ""}`, "info");
+
+    // Pre-flight: check if products collection already has records
+    if (!force) {
+        log("Checking existing product count…", "muted");
+        try {
+            const existing = await getDocs(query(collection(db, "products"), limit(1)));
+            if (!existing.empty) {
+                log("ABORT: products collection already has records. Tick 'Force' to override, or use 'Purge' first.", "err");
+                bumpCounter("err");
+                return;
+            }
+        } catch (err) {
+            log(`Pre-flight check failed: ${err.message}`, "err");
+            bumpCounter("err");
+            return;
+        }
+    }
+
+    btnRun.disabled = true;
+    btnRun.textContent = "Running…";
+
+    try {
+        for (let i = 0; i < LEGACY_PRODUCTS.length; i++) {
+            const legacy = LEGACY_PRODUCTS[i];
+            const pct = Math.round(((i + 1) / LEGACY_PRODUCTS.length) * 100);
+            progressBar.style.width = `${pct}%`;
+            progressLabel.textContent = `[${i + 1}/${LEGACY_PRODUCTS.length}] ${legacy.name}`;
+
+            // Validate category
+            if (!VALID_CATS.has(legacy.category)) {
+                log(`[${i + 1}] ${legacy.name} — invalid category "${legacy.category}", skipping`, "err");
+                bumpCounter("err");
+                continue;
+            }
+
+            const doc_data = {
+                legacyId:    legacy.id,
+                name:        legacy.name,
+                category:    legacy.category,
+                subcat:      normalizeSubcat(legacy.category, legacy.subcat),
+                type:        legacy.type || "",
+                description: legacy.description || "",
+                form:        legacy.form || "",
+                indication:  legacy.indication || "",
+                storage:     legacy.storage || "",
+                packaging:   legacy.packaging || "",
+                createdAt:   serverTimestamp(),
+                updatedAt:   serverTimestamp()
+            };
+
+            // Image handling
+            if (!skipImages) {
+                if (isLikelyBrokenImagePath(legacy.image)) {
+                    log(`[${i + 1}] ${legacy.name} — no valid image path, uploading without image`, "warn");
+                    bumpCounter("warn");
+                } else {
+                    try {
+                        if (dryRun) {
+                            log(`[${i + 1}] (dry) would upload ${legacy.image}`, "muted");
+                        } else {
+                            const { imageUrl, imagePath } = await uploadImage(legacy.image, legacy.name);
+                            doc_data.imageUrl = imageUrl;
+                            doc_data.imagePath = imagePath;
+                        }
+                    } catch (err) {
+                        log(`[${i + 1}] ${legacy.name} — image upload failed (${err.message}), continuing without`, "warn");
+                        bumpCounter("warn");
+                    }
+                }
+            }
+
+            // Firestore write
+            try {
+                if (dryRun) {
+                    log(`[${i + 1}] (dry) would write ${legacy.name} → cat=${doc_data.category} sub=${doc_data.subcat || "-"}`, "muted");
+                } else {
+                    await addDoc(collection(db, "products"), doc_data);
+                    log(`[${i + 1}] ${legacy.name} — written (${doc_data.subcat || "no subcat"})`, "ok");
+                }
+                bumpCounter("done");
+            } catch (err) {
+                log(`[${i + 1}] ${legacy.name} — Firestore write failed: ${err.message}`, "err");
+                bumpCounter("err");
+            }
+        }
+
+        progressLabel.textContent = `Done. ${counters.done} written, ${counters.warn} warnings, ${counters.err} errors.`;
+        log(`Migration finished. done=${counters.done} warn=${counters.warn} err=${counters.err}`,
+            counters.err ? "err" : (counters.warn ? "warn" : "ok"));
+
+        if (!dryRun && counters.done === LEGACY_PRODUCTS.length && counters.err === 0) {
+            log("✔ All products migrated successfully. You can now delete this file.", "ok");
+        }
+    } finally {
+        btnRun.disabled = false;
+        btnRun.textContent = "Start Migration";
+    }
+});
+
+/* Clear log */
+btnClear.addEventListener("click", () => {
+    logEl.innerHTML = "";
+    resetCounters();
+});
+
+/* ══════════════════════════════════════════════════════════
+   DANGER ZONE — purge all products
+   ══════════════════════════════════════════════════════════ */
+btnPurge.addEventListener("click", async () => {
+    if (!confirm("PURGE all products? This is irreversible.")) return;
+    if (!confirm("Are you REALLY sure? This deletes every document in the 'products' collection.")) return;
+
+    btnPurge.disabled = true;
+    btnPurge.textContent = "Purging…";
+    try {
+        const snap = await getDocs(collection(db, "products"));
+        log(`Purging ${snap.size} documents…`, "warn");
+        let n = 0;
+        for (const d of snap.docs) {
+            await deleteDoc(doc(db, "products", d.id));
+            n++;
+            if (n % 10 === 0) log(`Purged ${n}/${snap.size}`, "muted");
+        }
+        log(`Purge complete. Deleted ${n} documents.`, "ok");
+    } catch (err) {
+        log(`Purge failed: ${err.message}`, "err");
+    } finally {
+        btnPurge.disabled = false;
+        btnPurge.textContent = "Purge all products";
+    }
+});
+</script>
+</body>
+</html>

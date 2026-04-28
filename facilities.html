@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tour the JCS Chemical Industries manufacturing and warehousing facilities — BAI, FPA, and FDA compliant operations in the Philippines.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Facilities | JCS Chemical Industries">
+    <meta property="og:description" content="BAI, FPA, and FDA compliant manufacturing and warehousing facilities.">
+    <meta property="og:image" content="images/logo/logored.png">
+    <title>Facilities | JCS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo/logoplain.png" alt="JCS Logo" class="logo">
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item" id="productsNavItem">
+                    <a href="products.html" class="nav-link">Products <span class="nav-arrow">▼</span></a>
+                    <ul class="dropdown-l1" id="productsDropdown">
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="vitamins">Vitamins <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="vitamins-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="vitamins-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="vitamins-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="basemixes">Basemixes</a></li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="antibiotics">Antibiotics <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="antibiotics-premix">Premixes</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="feed-additives">Feed Additives</a></li>
+                        <li><a href="products.html" data-filter="disinfectants">Disinfectants</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="activities.html" class="nav-link">Activities</a></li>
+                <li class="nav-item"><a href="facilities.html" class="nav-link active">Facilities</a></li>
+                <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <img src="images/header/facilities.png" alt="JCS Facility" class="page-header-image">
+        <div class="page-header-overlay"></div>
+        <div class="page-header-content">
+            <div class="container">
+                <h1 class="animate-on-scroll">Our Facilities</h1>
+                <p class="animate-on-scroll">State-of-the-art manufacturing and quality assurance infrastructure</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Facilities Overview -->
+    <section class="content-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Manufacturing Excellence</h2>
+            </div>
+
+            <div class="facilities-grid reveal-stagger">
+                <div class="facility-card">
+                    <div class="facility-icon manufacturing">
+                        <img src="images/icons/white/icons8-factory-50.png" alt="icon" class="icon-img replaceable">
+                    </div>
+                    <h3>Manufacturing</h3>
+                    <p>State-of-the-art production facilities with automated systems ensuring consistent quality and high capacity output.</p>
+                </div>
+
+                <div class="facility-card">
+                    <div class="facility-icon quality">
+                        <img src="images/icons/white/icons8-okay-50.png" alt="icon" class="icon-img replaceable">
+                    </div>
+                    <h3>Quality Control</h3>
+                    <p>Advanced laboratory facilities with rigorous testing protocols monitoring every batch for safety and efficacy.</p>
+                </div>
+
+                <div class="facility-card">
+                    <div class="facility-icon storage">
+                        <img src="images/icons/white/icons8-handle-with-care-50.png" alt="icon" class="icon-img replaceable">
+                    </div>
+                    <h3>Storage & Logistics</h3>
+                    <p>Climate-controlled storage facilities and efficient distribution network ensuring timely delivery to partners.</p>
+                </div>
+
+                <div class="facility-card">
+                    <div class="facility-icon research">
+                        <img src="images/icons/white/icons8-research-50.png" alt="icon" class="icon-img replaceable">
+                    </div>
+                    <h3>Research & Development</h3>
+                    <p>Dedicated R&D labs focused on developing innovative formulations addressing evolving livestock health needs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="gallery-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Facility Gallery</h2>
+            </div>
+
+            <div class="gallery-grid reveal-stagger" id="facilitiesGallery">
+                <p style="grid-column:1/-1;text-align:center;color:#888;padding:2rem">Loading gallery…</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="modal">
+        <span class="modal-close" onclick="closeImageModal()">&times;</span>
+        <img class="modal-image-full" id="modalImage">
+    </div>
+
+    <!-- Footer -->
+    <div id="footer-placeholder"></div>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const FACILITIES_CACHE_KEY = "jcs_facilities_cache";
+        const CACHE_TTL_MS = 60 * 60 * 1000;
+
+        function esc(s = "") {
+            return String(s).replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        function render(items) {
+            const grid = document.getElementById("facilitiesGallery");
+            if (!items.length) {
+                grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#888;padding:2rem">No facility images yet.</p>`;
+                return;
+            }
+            grid.innerHTML = items.map(f => `
+                <div class="gallery-item" onclick="openImageModal(this)">
+                    <img loading="lazy" src="${esc(f.imageUrl)}" alt="${esc(f.title || "Facility")}">
+                    <div class="gallery-overlay">
+                        <img loading="lazy" src="${esc(f.imageUrl)}" alt="expand" class="icon-img replaceable">
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        (async function loadFacilities() {
+            try {
+                const cached = JSON.parse(localStorage.getItem(FACILITIES_CACHE_KEY));
+                if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+                    render(cached.data);
+                }
+            } catch (_) {}
+
+            try {
+                const snap = await getDocs(query(collection(db, "facilities"), orderBy("order")));
+                const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                render(data);
+                try { localStorage.setItem(FACILITIES_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+            } catch (err) {
+                console.error("Facilities fetch failed:", err);
+                const grid = document.getElementById("facilitiesGallery");
+                if (grid.querySelector("p")) {
+                    grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#c00;padding:2rem">Failed to load gallery.</p>`;
+                }
+            }
+        })();
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

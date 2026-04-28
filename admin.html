@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>JCS Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ══════════════════════════════════════════════════════
+           DESIGN TOKENS — Light theme (default)
+           ══════════════════════════════════════════════════════ */
+        :root {
+            /* Brand (constant across themes) */
+            --ad-accent:        #E3141B;
+            --ad-accent-hover:  #C01118;
+            --ad-accent-soft:   rgba(227, 20, 27, 0.08);
+            --ad-accent-soft-2: rgba(227, 20, 27, 0.14);
+            --ad-danger:        #E3141B;
+            --ad-success:       #2e9a55;
+            --ad-warning:       #e09a1b;
+            --ad-info:          #2d7cf4;
+
+            /* Surfaces */
+            --ad-bg:            #f4f5f7;
+            --ad-surface:       #ffffff;
+            --ad-surface-2:     #fafbfc;
+            --ad-surface-hover: #f5f6f8;
+            --ad-sidebar-bg:    #ffffff;
+
+            /* Text */
+            --ad-text:          #1a1d24;
+            --ad-text-strong:   #0b0d12;
+            --ad-muted:         #6a707b;
+            --ad-muted-2:       #9ca2ad;
+            --ad-on-accent:     #ffffff;
+
+            /* Borders & shadows */
+            --ad-border:        #e6e8ec;
+            --ad-border-strong: #d6d9e0;
+            --ad-shadow-sm:     0 1px 2px rgba(17, 20, 28, 0.04), 0 1px 4px rgba(17, 20, 28, 0.05);
+            --ad-shadow-md:     0 4px 12px rgba(17, 20, 28, 0.08);
+            --ad-shadow-lg:     0 14px 40px rgba(17, 20, 28, 0.12);
+            --ad-ring:          0 0 0 3px rgba(227, 20, 27, 0.18);
+
+            /* Shape */
+            --ad-radius-sm:     6px;
+            --ad-radius:        10px;
+            --ad-radius-lg:     14px;
+
+            /* Motion */
+            --ad-ease:          cubic-bezier(.4, .0, .2, 1);
+            --ad-dur:           180ms;
+
+            /* Layout */
+            --ad-sidebar-w:     248px;
+            --ad-sidebar-w-collapsed: 72px;
+        }
+
+        /* ══════════════════════════════════════════════════════
+           DARK THEME — activated via body.dark-theme
+           ══════════════════════════════════════════════════════ */
+        body.dark-theme {
+            --ad-bg:            #0e1017;
+            --ad-surface:       #171a22;
+            --ad-surface-2:     #1d2029;
+            --ad-surface-hover: #22262f;
+            --ad-sidebar-bg:    #13151c;
+
+            --ad-text:          #e6e8ee;
+            --ad-text-strong:   #ffffff;
+            --ad-muted:         #9096a3;
+            --ad-muted-2:       #6b7080;
+            --ad-on-accent:     #ffffff;
+
+            --ad-border:        #262a35;
+            --ad-border-strong: #353a47;
+            --ad-shadow-sm:     0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 4px rgba(0, 0, 0, 0.25);
+            --ad-shadow-md:     0 6px 16px rgba(0, 0, 0, 0.35);
+            --ad-shadow-lg:     0 20px 50px rgba(0, 0, 0, 0.5);
+            --ad-accent-soft:   rgba(227, 20, 27, 0.14);
+            --ad-accent-soft-2: rgba(227, 20, 27, 0.22);
+            --ad-ring:          0 0 0 3px rgba(227, 20, 27, 0.35);
+        }
+
+        /* Smooth theme transition */
+        body.admin-body,
+        body.admin-body * {
+            transition: background-color var(--ad-dur) var(--ad-ease),
+                        border-color     var(--ad-dur) var(--ad-ease),
+                        color            var(--ad-dur) var(--ad-ease),
+                        box-shadow       var(--ad-dur) var(--ad-ease);
+        }
+        /* Keep hover/transform transitions snappy even during theme change */
+        body.admin-body button,
+        body.admin-body .ad-tab-btn,
+        body.admin-body input,
+        body.admin-body select,
+        body.admin-body textarea {
+            transition: background-color var(--ad-dur) var(--ad-ease),
+                        border-color     var(--ad-dur) var(--ad-ease),
+                        color            var(--ad-dur) var(--ad-ease),
+                        box-shadow       var(--ad-dur) var(--ad-ease),
+                        transform        var(--ad-dur) var(--ad-ease);
+        }
+
+        /* Legacy aliases (so inline var(--ad-red) still resolves) */
+        :root { --ad-red: var(--ad-accent); }
+
+        * { box-sizing: border-box; }
+
+        body.admin-body {
+            margin: 0;
+            font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--ad-bg);
+            color: var(--ad-text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::selection { background: var(--ad-accent-soft-2); color: var(--ad-text-strong); }
+
+        /* Scrollbars */
+        body.admin-body ::-webkit-scrollbar { width: 10px; height: 10px; }
+        body.admin-body ::-webkit-scrollbar-track { background: transparent; }
+        body.admin-body ::-webkit-scrollbar-thumb {
+            background: var(--ad-border-strong);
+            border-radius: 10px;
+            border: 2px solid var(--ad-bg);
+        }
+        body.admin-body ::-webkit-scrollbar-thumb:hover { background: var(--ad-muted-2); }
+
+        /* ══════════════════════════════════════════════════════
+           LOGIN SCREEN
+           ══════════════════════════════════════════════════════ */
+        .ad-login-wrap {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 2rem;
+            background:
+                radial-gradient(1000px 600px at 10% 0%, var(--ad-accent-soft), transparent 60%),
+                radial-gradient(800px 500px at 90% 100%, var(--ad-accent-soft), transparent 60%),
+                var(--ad-bg);
+        }
+
+        .ad-login-card {
+            background: var(--ad-surface);
+            padding: 2.6rem 2.2rem;
+            border-radius: var(--ad-radius-lg);
+            box-shadow: var(--ad-shadow-lg);
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border: 1px solid var(--ad-border);
+        }
+
+        .ad-login-card h1 {
+            margin: 0;
+            color: var(--ad-accent);
+            font-size: 1.5rem;
+            text-align: center;
+            letter-spacing: -0.3px;
+        }
+
+        .ad-login-card p {
+            margin: 0;
+            text-align: center;
+            color: var(--ad-muted);
+            font-size: .92rem;
+        }
+
+        .ad-login-card input {
+            padding: .8rem 1rem;
+            font-size: 1rem;
+            border: 1.5px solid var(--ad-border);
+            border-radius: var(--ad-radius-sm);
+            font-family: inherit;
+            background: var(--ad-surface-2);
+            color: var(--ad-text);
+            outline: none;
+        }
+        .ad-login-card input:focus {
+            border-color: var(--ad-accent);
+            box-shadow: var(--ad-ring);
+        }
+
+        .ad-login-card button {
+            padding: .9rem;
+            font-size: 1rem;
+            background: var(--ad-accent);
+            color: var(--ad-on-accent);
+            border: none;
+            border-radius: var(--ad-radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+        .ad-login-card button:hover { background: var(--ad-accent-hover); transform: translateY(-1px); }
+        .ad-login-card button:active { transform: translateY(0); }
+
+        .ad-err {
+            color: var(--ad-danger);
+            font-size: .85rem;
+            min-height: 1em;
+            margin: 0;
+            text-align: center;
+        }
+
+        /* ══════════════════════════════════════════════════════
+           DASHBOARD SHELL — sidebar + content
+           ══════════════════════════════════════════════════════ */
+        .ad-shell { display: none; }
+        body.logged-in .ad-shell {
+            display: grid;
+            grid-template-columns: var(--ad-sidebar-w) 1fr;
+            min-height: 100vh;
+        }
+        body.logged-in .ad-login-wrap { display: none; }
+
+        /* ── Sidebar ── */
+        .ad-sidebar {
+            background: var(--ad-sidebar-bg);
+            border-right: 1px solid var(--ad-border);
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 50;
+        }
+
+        .ad-sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            padding: 1.25rem 1.4rem;
+            border-bottom: 1px solid var(--ad-border);
+        }
+        .ad-sidebar-brand .ad-brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--ad-accent), #ff5a60);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: .95rem;
+            letter-spacing: .5px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(227,20,27,.35);
+        }
+        .ad-sidebar-brand h1 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--ad-text-strong);
+            letter-spacing: -0.2px;
+        }
+        .ad-sidebar-brand .ad-brand-sub {
+            display: block;
+            font-size: .72rem;
+            color: var(--ad-muted);
+            font-weight: 500;
+            letter-spacing: .3px;
+        }
+
+        .ad-sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem .75rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+        }
+        .ad-nav-section-label {
+            padding: .9rem .9rem .35rem;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            color: var(--ad-muted-2);
+        }
+
+        .ad-tab-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            padding: .65rem .85rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-radius: var(--ad-radius-sm);
+            font-size: .92rem;
+            font-family: inherit;
+            color: var(--ad-muted);
+            font-weight: 600;
+            text-align: left;
+            position: relative;
+            outline: none;
+        }
+        .ad-tab-btn:hover {
+            background: var(--ad-surface-hover);
+            color: var(--ad-text-strong);
+        }
+        .ad-tab-btn:focus-visible {
+            box-shadow: var(--ad-ring);
+        }
+        .ad-tab-btn.active {
+            background: var(--ad-accent);
+            color: var(--ad-on-accent);
+            box-shadow: 0 4px 12px rgba(227,20,27,.28);
+        }
+        .ad-tab-btn.active:hover { background: var(--ad-accent-hover); color: var(--ad-on-accent); }
+        .ad-tab-btn .ad-tab-icon {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+        .ad-tab-btn .ad-tab-label { flex: 1; }
+
+        .ad-sidebar-footer {
+            padding: .9rem 1rem 1rem;
+            border-top: 1px solid var(--ad-border);
+            display: flex;
+            flex-direction: column;
+            gap: .7rem;
+        }
+        .ad-user-chip {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            padding: .55rem .65rem;
+            background: var(--ad-surface-2);
+            border: 1px solid var(--ad-border);
+            border-radius: var(--ad-radius-sm);
+            font-size: .82rem;
+            color: var(--ad-text);
+            overflow: hidden;
+        }
+        .ad-user-chip .ad-user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--ad-accent-soft-2);
+            color: var(--ad-accent);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: .78rem;
+            flex-shrink: 0;
+        }
+        .ad-user-info {
+            flex: 1;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-weight: 500;
+            color: var(--ad-text);
+        }
+
+        #logoutBtn {
+            background: transparent;
+            border: 1px solid var(--ad-border);
+            padding: .6rem .85rem;
+            border-radius: var(--ad-radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: .87rem;
+            color: var(--ad-text);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+        }
+        #logoutBtn:hover {
+            background: var(--ad-surface-hover);
+            border-color: var(--ad-border-strong);
+            color: var(--ad-accent);
+        }
+
+        /* ── Theme toggle ── */
+        .ad-theme-toggle {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            width: 64px;
+            height: 32px;
+            background: var(--ad-surface-2);
+            border: 1px solid var(--ad-border);
+            border-radius: 999px;
+            cursor: pointer;
+            padding: 0;
+            overflow: hidden;
+        }
+        .ad-theme-toggle:focus-visible { box-shadow: var(--ad-ring); outline: none; }
+        .ad-theme-toggle .ad-tt-track {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 8px;
+            color: var(--ad-muted);
+        }
+        .ad-theme-toggle .ad-tt-track svg { width: 14px; height: 14px; }
+        .ad-theme-toggle .ad-tt-thumb {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,.2);
+            transition: transform 260ms var(--ad-ease), background 260ms var(--ad-ease);
+        }
+        body.dark-theme .ad-theme-toggle .ad-tt-thumb {
+            transform: translateX(32px);
+            background: #1a1d24;
+            box-shadow: 0 2px 8px rgba(0,0,0,.55);
+        }
+        .ad-theme-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .35rem .2rem;
+            font-size: .82rem;
+            color: var(--ad-muted);
+            font-weight: 600;
+        }
+
+        /* ── Mobile topbar (only visible on narrow screens) ── */
+        .ad-topbar {
+            display: none;
+            align-items: center;
+            gap: .6rem;
+            padding: .7rem 1rem;
+            background: var(--ad-surface);
+            border-bottom: 1px solid var(--ad-border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        .ad-topbar-title {
+            flex: 1;
+            font-weight: 700;
+            color: var(--ad-text-strong);
+            font-size: .95rem;
+        }
+        .ad-hamburger {
+            width: 40px;
+            height: 40px;
+            background: transparent;
+            border: 1px solid var(--ad-border);
+            border-radius: var(--ad-radius-sm);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            color: var(--ad-text);
+        }
+        .ad-hamburger:hover { background: var(--ad-surface-hover); }
+        .ad-sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.55);
+            z-index: 45;
+            backdrop-filter: blur(2px);
+        }
+        .ad-sidebar-backdrop.show { display: block; }
+
+        .ad-content {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ad-main {
+            padding: 1.8rem 2rem 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .ad-panel {
+            display: none;
+            animation: ad-panel-in .3s var(--ad-ease);
+        }
+
+        .ad-panel.active {
+            display: block;
+        }
+
+        @keyframes ad-panel-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .ad-panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.4rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .ad-panel-head h2 {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--ad-text-strong);
+            letter-spacing: -0.3px;
+        }
+        .ad-panel-head-subtitle {
+            display: block;
+            font-weight: 500;
+            font-size: .88rem;
+            color: var(--ad-muted);
+            margin-top: .25rem;
+            letter-spacing: 0;
+        }
+
+        .ad-btn-primary {
+            background: var(--ad-accent);
+            color: var(--ad-on-accent);
+            border: none;
+            padding: .7rem 1.25rem;
+            border-radius: var(--ad-radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: .9rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            letter-spacing: .2px;
+        }
+        .ad-btn-primary:hover {
+            background: var(--ad-accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(227,20,27,.28);
+        }
+        .ad-btn-primary:active { transform: translateY(0); }
+        .ad-btn-primary:focus-visible { outline: none; box-shadow: var(--ad-ring); }
+
+        .ad-btn-secondary {
+            background: var(--ad-surface);
+            color: var(--ad-text);
+            border: 1px solid var(--ad-border);
+            padding: .7rem 1.15rem;
+            border-radius: var(--ad-radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: .9rem;
+            font-weight: 600;
+        }
+        .ad-btn-secondary:hover {
+            background: var(--ad-surface-hover);
+            border-color: var(--ad-border-strong);
+        }
+
+        .ad-search-row {
+            display: flex;
+            gap: .8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .ad-search-row input {
+            flex: 1;
+            padding: .7rem 1rem;
+            font-size: .92rem;
+            border: 1.5px solid var(--ad-border);
+            border-radius: var(--ad-radius-sm);
+            font-family: inherit;
+            background: var(--ad-surface);
+            color: var(--ad-text);
+            outline: none;
+        }
+        .ad-search-row input:focus {
+            border-color: var(--ad-accent);
+            box-shadow: var(--ad-ring);
+        }
+        .ad-search-row input::placeholder { color: var(--ad-muted-2); }
+
+        /* ══════════════════════════════════════════════════════
+           TABLES
+           ══════════════════════════════════════════════════════ */
+        .ad-table-wrap {
+            background: var(--ad-surface);
+            border-radius: var(--ad-radius);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            box-shadow: var(--ad-shadow-sm);
+            border: 1px solid var(--ad-border);
+        }
+
+        .ad-table {
+            width: 100%;
+            min-width: 560px;
+            border-collapse: collapse;
+        }
+
+        .ad-table th,
+        .ad-table td {
+            text-align: left;
+            padding: .85rem 1.1rem;
+            border-bottom: 1px solid var(--ad-border);
+            font-size: .9rem;
+            vertical-align: middle;
+            color: var(--ad-text);
+        }
+
+        .ad-table tr:last-child td { border-bottom: none; }
+        .ad-table tbody tr { transition: background var(--ad-dur) var(--ad-ease); }
+        .ad-table tbody tr:hover { background: var(--ad-surface-hover); }
+
+        .ad-table th {
+            background: var(--ad-surface-2);
+            font-weight: 700;
+            font-size: .74rem;
+            text-transform: uppercase;
+            color: var(--ad-muted);
+            letter-spacing: .6px;
+        }
+
+        .ad-table .thumb {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: var(--ad-radius-sm);
+            background: var(--ad-surface-2);
+            display: block;
+        }
+
+        .ad-table .thumb-placeholder {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--ad-radius-sm);
+            background: var(--ad-surface-2);
+            border: 1px dashed var(--ad-border);
+            display: grid;
+            place-items: center;
+            color: var(--ad-muted-2);
+            font-size: .7rem;
+        }
+
+        .ad-table .row-actions { white-space: nowrap; }
+
+        .ad-table button {
+            margin-right: .3rem;
+            padding: .4rem .8rem;
+            border: 1px solid var(--ad-border);
+            background: var(--ad-surface);
+            color: var(--ad-text);
+            border-radius: var(--ad-radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: .82rem;
+            font-weight: 600;
+        }
+
+        .ad-table button:hover {
+            background: var(--ad-surface-hover);
+            border-color: var(--ad-border-strong);
+        }
+
+        .ad-table button.danger {
+            color: var(--ad-danger);
+            border-color: var(--ad-border);
+        }
+        .ad-table button.danger:hover {
+            background: var(--ad-accent-soft);
+            border-color: var(--ad-accent);
+        }
+
+        .ad-table .empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--ad-muted);
+        }
+
+        /* ══════════════════════════════════════════════════════
+           DIALOGS
+           ══════════════════════════════════════════════════════ */
+        .ad-dialog {
+            border: none;
+            border-radius: var(--ad-radius-lg);
+            padding: 0;
+            width: min(620px, 94vw);
+            background: var(--ad-surface);
+            color: var(--ad-text);
+            box-shadow: var(--ad-shadow-lg);
+            border: 1px solid var(--ad-border);
+        }
+        .ad-dialog[open] { animation: ad-dialog-in .22s var(--ad-ease); }
+        @keyframes ad-dialog-in {
+            from { opacity: 0; transform: translateY(10px) scale(.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .ad-dialog::backdrop {
+            background: rgba(10, 12, 18, .55);
+            backdrop-filter: blur(3px);
+        }
+
+        .ad-dialog form {
+            padding: 1.6rem 1.8rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: .95rem;
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .ad-dialog h3 {
+            margin: 0 0 .3rem;
+            color: var(--ad-accent);
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
+        .ad-dialog label {
+            display: flex;
+            flex-direction: column;
+            font-size: .72rem;
+            font-weight: 700;
+            gap: .4rem;
+            color: var(--ad-muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .ad-dialog input,
+        .ad-dialog select,
+        .ad-dialog textarea {
+            padding: .7rem .85rem;
+            border: 1.5px solid var(--ad-border);
+            border-radius: var(--ad-radius-sm);
+            font: inherit;
+            font-weight: 400;
+            font-size: .93rem;
+            text-transform: none;
+            letter-spacing: normal;
+            color: var(--ad-text);
+            background: var(--ad-surface-2);
+            outline: none;
+        }
+        .ad-dialog input:focus,
+        .ad-dialog select:focus,
+        .ad-dialog textarea:focus {
+            border-color: var(--ad-accent);
+            background: var(--ad-surface);
+            box-shadow: var(--ad-ring);
+        }
+        .ad-dialog input[type="file"] { padding: .55rem; cursor: pointer; }
+        .ad-dialog input[type="file"]::-webkit-file-upload-button {
+            padding: .45rem .8rem;
+            border: 1px solid var(--ad-border);
+            border-radius: 5px;
+            background: var(--ad-surface);
+            color: var(--ad-text);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: .6rem;
+        }
+
+        .ad-dialog textarea {
+            resize: vertical;
+            min-height: 70px;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        .ad-dialog .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .9rem;
+        }
+
+        .ad-dialog .preview {
+            max-width: 180px;
+            max-height: 180px;
+            border-radius: var(--ad-radius-sm);
+            margin-top: .4rem;
+            border: 1px solid var(--ad-border);
+            object-fit: cover;
+        }
+
+        .ad-dialog-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: .6rem;
+            margin-top: .6rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--ad-border);
+        }
+
+        .ad-dialog-buttons button {
+            padding: .7rem 1.25rem;
+            border-radius: var(--ad-radius-sm);
+            border: 1px solid var(--ad-border);
+            background: var(--ad-surface);
+            color: var(--ad-text);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: .9rem;
+            font-weight: 600;
+        }
+        .ad-dialog-buttons button:hover { background: var(--ad-surface-hover); }
+
+        .ad-dialog-buttons button[type="submit"] {
+            background: var(--ad-accent);
+            color: var(--ad-on-accent);
+            border-color: var(--ad-accent);
+            font-weight: 700;
+        }
+        .ad-dialog-buttons button[type="submit"]:hover { background: var(--ad-accent-hover); }
+
+        .ad-dialog-buttons button[disabled] {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        /* ══════════════════════════════════════════════════════
+           FIELDSETS (Homepage / About / Contact / Settings)
+           ══════════════════════════════════════════════════════ */
+        .ad-homepage-form { max-width: 820px; }
+        .ad-fieldset {
+            border: 1px solid var(--ad-border);
+            border-radius: var(--ad-radius);
+            padding: 1.3rem 1.5rem 1.5rem;
+            margin-bottom: 1.4rem;
+            background: var(--ad-surface);
+            box-shadow: var(--ad-shadow-sm);
+        }
+        .ad-fieldset legend {
+            padding: 0 .65rem;
+            font-weight: 800;
+            color: var(--ad-accent);
+            font-size: .95rem;
+            letter-spacing: -0.1px;
+        }
+        .ad-fieldset label {
+            display: flex;
+            flex-direction: column;
+            gap: .4rem;
+            font-size: .72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--ad-muted);
+            margin-bottom: .95rem;
+        }
+        .ad-fieldset input,
+        .ad-fieldset textarea,
+        .ad-fieldset select {
+            padding: .7rem .85rem;
+            border: 1.5px solid var(--ad-border);
+            border-radius: var(--ad-radius-sm);
+            font: inherit;
+            font-size: .93rem;
+            text-transform: none;
+            letter-spacing: normal;
+            color: var(--ad-text);
+            font-weight: 400;
+            background: var(--ad-surface-2);
+            outline: none;
+        }
+        .ad-fieldset input:focus,
+        .ad-fieldset textarea:focus,
+        .ad-fieldset select:focus {
+            border-color: var(--ad-accent);
+            background: var(--ad-surface);
+            box-shadow: var(--ad-ring);
+        }
+        .ad-fieldset textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
+        .ad-fieldset-hint {
+            font-size: .86rem;
+            color: var(--ad-muted);
+            margin: 0 0 .9rem;
+        }
+
+        .ad-featured-picker {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: .6rem;
+            max-height: 420px;
+            overflow-y: auto;
+            padding: .5rem;
+            border: 1px solid var(--ad-border);
+            border-radius: var(--ad-radius-sm);
+            background: var(--ad-surface-2);
+        }
+        .ad-featured-picker .empty {
+            grid-column: 1/-1;
+            text-align: center;
+            padding: 2rem;
+            color: var(--ad-muted);
+        }
+        .ad-feat-item {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            padding: .55rem .75rem;
+            background: var(--ad-surface);
+            border: 1.5px solid var(--ad-border);
+            border-radius: var(--ad-radius-sm);
+            cursor: pointer;
+            font-size: .88rem;
+            color: var(--ad-text);
+        }
+        .ad-feat-item:hover { background: var(--ad-surface-hover); }
+        .ad-feat-item.checked {
+            border-color: var(--ad-accent);
+            background: var(--ad-accent-soft);
+        }
+        .ad-feat-item input { margin: 0; accent-color: var(--ad-accent); }
+        .ad-feat-item img, .ad-feat-item .ad-feat-placeholder {
+            width: 34px; height: 34px; object-fit: cover; border-radius: 5px; flex-shrink: 0;
+        }
+        .ad-feat-placeholder { background: var(--ad-surface-2); border: 1px dashed var(--ad-border); }
+        .ad-feat-item span {
+            flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+
+        /* ══════════════════════════════════════════════════════
+           PAGINATION
+           ══════════════════════════════════════════════════════ */
+        .ad-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .ad-pagination button {
+            padding: .45rem .8rem;
+            border: 1px solid var(--ad-border);
+            background: var(--ad-surface);
+            color: var(--ad-text);
+            border-radius: var(--ad-radius-sm);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: .85rem;
+            font-weight: 600;
+        }
+        .ad-pagination button:hover { background: var(--ad-surface-hover); border-color: var(--ad-border-strong); }
+        .ad-pagination button.active {
+            background: var(--ad-accent);
+            color: var(--ad-on-accent);
+            border-color: var(--ad-accent);
+        }
+        .ad-pagination button:disabled { opacity: .4; cursor: default; }
+        .ad-pagination .ad-page-info {
+            font-size: .82rem;
+            color: var(--ad-muted);
+            margin: 0 .5rem;
+        }
+
+        /* ── Role-based visibility ── */
+        body:not([data-role="owner"]) .ad-tab-btn[data-tab="audit"] { display: none; }
+        body:not([data-role="owner"]) #panel-audit { display: none !important; }
+
+        /* ══════════════════════════════════════════════════════
+           BADGE
+           ══════════════════════════════════════════════════════ */
+        .ad-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--ad-accent);
+            color: var(--ad-on-accent);
+            font-size: .7rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 6px;
+            border-radius: 9px;
+            vertical-align: middle;
+            margin-left: auto;
+        }
+        .ad-tab-btn.active .ad-badge {
+            background: var(--ad-on-accent);
+            color: var(--ad-accent);
+        }
+
+        /* ── Unread row indicator ── */
+        .ad-table tr.unread td { font-weight: 700; color: var(--ad-text-strong); }
+        .ad-table tr.unread td:first-child .unread-dot {
+            width: 8px; height: 8px;
+            background: var(--ad-accent);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 3px var(--ad-accent-soft);
+        }
+
+        /* ══════════════════════════════════════════════════════
+           MESSAGE DETAIL
+           ══════════════════════════════════════════════════════ */
+        .ad-msg-row {
+            display: flex;
+            gap: 1rem;
+            padding: .55rem 0;
+            border-bottom: 1px solid var(--ad-border);
+            font-size: .92rem;
+            color: var(--ad-text);
+        }
+        .ad-msg-label {
+            flex: 0 0 80px;
+            font-weight: 700;
+            color: var(--ad-muted);
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding-top: .15rem;
+        }
+        .ad-msg-body-row { flex-direction: column; }
+
+        /* ══════════════════════════════════════════════════════
+           TOAST
+           ══════════════════════════════════════════════════════ */
+        .ad-toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            padding: .85rem 1.25rem;
+            background: #1f2129;
+            color: #fff;
+            border-radius: var(--ad-radius-sm);
+            font-size: .9rem;
+            font-weight: 500;
+            z-index: 9999;
+            box-shadow: var(--ad-shadow-lg);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity .2s var(--ad-ease), transform .2s var(--ad-ease);
+            pointer-events: none;
+            max-width: min(360px, 92vw);
+            border-left: 4px solid var(--ad-success);
+        }
+        .ad-toast.show { opacity: 1; transform: translateY(0); }
+        .ad-toast.error { border-left-color: var(--ad-danger); }
+
+        /* ══════════════════════════════════════════════════════
+           DASHBOARD (Overview)
+           ══════════════════════════════════════════════════════ */
+        .ad-dash-greeting {
+            background: linear-gradient(135deg, var(--ad-accent), #ff5a60);
+            color: #fff;
+            border-radius: var(--ad-radius-lg);
+            padding: 1.6rem 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            box-shadow: 0 10px 30px rgba(227,20,27,.25);
+        }
+        .ad-dash-greeting h2 { margin: 0 0 .25rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.3px; }
+        .ad-dash-greeting p { margin: 0; opacity: .92; font-size: .95rem; }
+        .ad-dash-greeting .ad-dash-date {
+            background: rgba(255,255,255,.15);
+            padding: .5rem .85rem;
+            border-radius: 999px;
+            font-size: .82rem;
+            font-weight: 600;
+            backdrop-filter: blur(6px);
+        }
+
+        .ad-metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .ad-metric-card {
+            background: var(--ad-surface);
+            border: 1px solid var(--ad-border);
+            border-radius: var(--ad-radius);
+            padding: 1.2rem 1.3rem;
+            display: flex;
+            flex-direction: column;
+            gap: .4rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--ad-shadow-sm);
+        }
+        .ad-metric-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--ad-accent);
+            opacity: .9;
+        }
+        .ad-metric-card[data-tone="success"]::before { background: var(--ad-success); }
+        .ad-metric-card[data-tone="info"]::before    { background: var(--ad-info); }
+        .ad-metric-card[data-tone="warning"]::before { background: var(--ad-warning); }
+        .ad-metric-card:hover { transform: translateY(-2px); box-shadow: var(--ad-shadow-md); }
+
+        .ad-metric-label {
+            font-size: .74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--ad-muted);
+        }
+        .ad-metric-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--ad-text-strong);
+            letter-spacing: -0.5px;
+            line-height: 1;
+        }
+        .ad-metric-sub {
+            font-size: .82rem;
+            color: var(--ad-muted);
+        }
+        .ad-metric-icon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--ad-accent-soft);
+            display: grid;
+            place-items: center;
+            color: var(--ad-accent);
+        }
+        .ad-metric-card[data-tone="success"] .ad-metric-icon { background: rgba(46,154,85,.12); color: var(--ad-success); }
+        .ad-metric-card[data-tone="info"] .ad-metric-icon    { background: rgba(45,124,244,.12); color: var(--ad-info); }
+        .ad-metric-card[data-tone="warning"] .ad-metric-icon { background: rgba(224,154,27,.14); color: var(--ad-warning); }
+
+        .ad-dash-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1rem;
+        }
+        .ad-chart-card {
+            background: var(--ad-surface);
+            border: 1px solid var(--ad-border);
+            border-radius: var(--ad-radius);
+            padding: 1.3rem 1.4rem;
+            box-shadow: var(--ad-shadow-sm);
+        }
+        .ad-chart-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+        }
+        .ad-chart-card-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--ad-text-strong);
+        }
+        .ad-chart-card-sub {
+            font-size: .78rem;
+            color: var(--ad-muted);
+            font-weight: 500;
+        }
+        .ad-chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 280px;
+        }
+
+        .ad-activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: .6rem;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+        .ad-activity-item {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .55rem .2rem;
+            border-bottom: 1px solid var(--ad-border);
+            font-size: .88rem;
+        }
+        .ad-activity-item:last-child { border-bottom: none; }
+        .ad-activity-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--ad-accent);
+            flex-shrink: 0;
+        }
+        .ad-activity-text { flex: 1; color: var(--ad-text); }
+        .ad-activity-text strong { color: var(--ad-text-strong); font-weight: 700; }
+        .ad-activity-meta { color: var(--ad-muted); font-size: .76rem; }
+
+        /* ══════════════════════════════════════════════════════
+           SETTINGS PANEL
+           ══════════════════════════════════════════════════════ */
+        .ad-settings-card {
+            max-width: 640px;
+        }
+        .ad-settings-card + .ad-settings-card { margin-top: 1.3rem; }
+        .ad-settings-card h3 {
+            margin: 0 0 .35rem;
+            font-size: 1.05rem;
+            color: var(--ad-text);
+        }
+        .ad-settings-sub {
+            margin: 0 0 1.1rem;
+            color: var(--ad-muted);
+            font-size: .9rem;
+            line-height: 1.5;
+        }
+        .ad-settings-form label {
+            display: block;
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            color: var(--ad-muted);
+            margin-bottom: 1rem;
+        }
+        .ad-settings-form input {
+            display: block;
+            width: 100%;
+            margin-top: .4rem;
+            padding: .7rem .85rem;
+            font-size: .95rem;
+            font-weight: 500;
+            color: var(--ad-text);
+            background: var(--ad-bg);
+            border: 1.5px solid var(--ad-border);
+            border-radius: 10px;
+            text-transform: none;
+            letter-spacing: normal;
+            transition: border-color var(--ad-dur) var(--ad-ease), box-shadow var(--ad-dur) var(--ad-ease);
+        }
+        .ad-settings-form input:focus {
+            outline: none;
+            border-color: var(--ad-accent);
+            box-shadow: 0 0 0 3px var(--ad-accent-soft);
+        }
+        .ad-settings-form .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .ad-form-hint {
+            margin: -.2rem 0 1rem;
+            font-size: .8rem;
+            color: var(--ad-muted);
+        }
+        .ad-settings-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: .6rem;
+            padding-top: .4rem;
+            border-top: 1px solid var(--ad-border);
+            margin-top: .3rem;
+        }
+        .ad-btn-label { display: inline-block; }
+        .ad-account-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: .9rem 0;
+            border-bottom: 1px solid var(--ad-border);
+        }
+        .ad-account-row:last-child { border-bottom: none; }
+        .ad-account-row-label {
+            flex: 0 0 140px;
+            font-size: .78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--ad-muted);
+        }
+        .ad-account-row-value {
+            flex: 1;
+            color: var(--ad-text);
+            font-weight: 500;
+            word-break: break-all;
+        }
+        .ad-role-chip {
+            display: inline-block;
+            background: var(--ad-accent-soft);
+            color: var(--ad-accent);
+            font-size: .74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            padding: .15rem .55rem;
+            border-radius: 999px;
+        }
+
+        /* Spinner */
+        .ad-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: ad-spin .7s linear infinite;
+            vertical-align: middle;
+            margin-right: .4rem;
+        }
+        @keyframes ad-spin { to { transform: rotate(360deg); } }
+
+        /* ══════════════════════════════════════════════════════
+           RESPONSIVE
+           ══════════════════════════════════════════════════════ */
+        @media (max-width: 1024px) {
+            .ad-dash-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 820px) {
+            body.logged-in .ad-shell { grid-template-columns: 1fr; }
+            .ad-topbar { display: flex; }
+            .ad-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                transform: translateX(-100%);
+                width: min(280px, 82vw);
+                transition: transform 260ms var(--ad-ease);
+                box-shadow: var(--ad-shadow-lg);
+            }
+            .ad-sidebar.open { transform: translateX(0); }
+            .ad-main { padding: 1.2rem 1rem 3rem; }
+            .ad-panel-head { flex-direction: column; align-items: stretch; }
+            .ad-panel-head h2 { font-size: 1.2rem; }
+            .ad-btn-primary { width: 100%; justify-content: center; padding: .85rem 1rem; min-height: 44px; }
+            .ad-search-row { flex-direction: column; gap: .5rem; }
+            .ad-search-row input { min-height: 44px; font-size: 16px; }
+            .ad-metric-grid { grid-template-columns: 1fr 1fr; }
+            .ad-dash-greeting { padding: 1.2rem 1.3rem; }
+            .ad-dash-greeting h2 { font-size: 1.2rem; }
+            .ad-chart-wrap { height: 240px; }
+            .ad-dialog { width: min(620px, 96vw); }
+            .ad-dialog form { padding: 1.2rem 1rem; }
+            .ad-dialog .row-2 { grid-template-columns: 1fr; }
+            .ad-dialog input,
+            .ad-dialog select,
+            .ad-dialog textarea { font-size: 16px; min-height: 44px; }
+            .ad-dialog textarea { min-height: 90px; }
+            .ad-dialog-buttons { flex-direction: column-reverse; }
+            .ad-dialog-buttons button { width: 100%; min-height: 44px; padding: .75rem; }
+            .ad-table th,
+            .ad-table td { padding: .65rem .7rem; font-size: .85rem; }
+            .ad-fieldset { padding: 1rem 1rem 1.2rem; }
+            .ad-fieldset input,
+            .ad-fieldset textarea { font-size: 16px; min-height: 44px; }
+            .ad-featured-picker { grid-template-columns: 1fr; max-height: 320px; }
+            .ad-msg-row { flex-direction: column; gap: .2rem; }
+            .ad-msg-label { flex: 0 0 auto; }
+            .ad-account-row { flex-direction: column; align-items: flex-start; gap: .3rem; }
+            .ad-account-row-label { flex: 0 0 auto; }
+            .ad-settings-form .row-2 { grid-template-columns: 1fr; }
+            .ad-settings-form input { font-size: 16px; min-height: 44px; }
+            .ad-settings-actions { flex-direction: column-reverse; }
+            .ad-settings-actions button { width: 100%; min-height: 44px; }
+        }
+
+        @media (max-width: 480px) {
+            .ad-metric-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body class="admin-body">
+
+    <!-- ── Login screen ── -->
+    <div class="ad-login-wrap">
+        <form id="loginForm" class="ad-login-card">
+            <h1>JCS Admin</h1>
+            <p>Sign in to manage products and activities</p>
+            <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+            <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+            <button type="submit">Sign In</button>
+            <p class="ad-err" id="loginErr"></p>
+        </form>
+    </div>
+
+    <!-- ── Dashboard shell ── -->
+    <div class="ad-shell">
+
+        <!-- Sidebar backdrop (mobile only) -->
+        <div class="ad-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Sidebar -->
+        <aside class="ad-sidebar" id="adminSidebar" aria-label="Admin navigation">
+            <div class="ad-sidebar-brand">
+                <div class="ad-brand-mark">JCS</div>
+                <div>
+                    <h1>JCS Admin</h1>
+                    <span class="ad-brand-sub">Control Panel</span>
+                </div>
+            </div>
+
+            <nav class="ad-sidebar-nav">
+                <span class="ad-nav-section-label">Overview</span>
+                <button class="ad-tab-btn active" data-tab="dashboard" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                    <span class="ad-tab-label">Dashboard</span>
+                </button>
+
+                <span class="ad-nav-section-label">Content</span>
+                <button class="ad-tab-btn" data-tab="products" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    <span class="ad-tab-label">Products</span>
+                </button>
+                <button class="ad-tab-btn" data-tab="activities" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span class="ad-tab-label">Activities</span>
+                </button>
+                <button class="ad-tab-btn" data-tab="facilities" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+                    <span class="ad-tab-label">Facilities</span>
+                </button>
+                <button class="ad-tab-btn" data-tab="inbox" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                    <span class="ad-tab-label">Inbox</span>
+                    <span id="inboxBadge" class="ad-badge" style="display:none"></span>
+                </button>
+
+                <span class="ad-nav-section-label">Site Content</span>
+                <button class="ad-tab-btn" data-tab="homepage" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span class="ad-tab-label">Homepage</span>
+                </button>
+                <button class="ad-tab-btn" data-tab="about" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span class="ad-tab-label">About Page</span>
+                </button>
+                <button class="ad-tab-btn" data-tab="contact" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span class="ad-tab-label">Contact Info</span>
+                </button>
+
+                <span class="ad-nav-section-label">System</span>
+                <button class="ad-tab-btn" data-tab="audit" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/></svg>
+                    <span class="ad-tab-label">Audit Log</span>
+                </button>
+                <button class="ad-tab-btn" data-tab="settings" type="button">
+                    <svg class="ad-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span class="ad-tab-label">Settings</span>
+                </button>
+            </nav>
+
+            <div class="ad-sidebar-footer">
+                <div class="ad-theme-toggle-row">
+                    <span>Appearance</span>
+                    <button type="button" class="ad-theme-toggle" id="themeToggle" aria-label="Toggle dark mode" role="switch" aria-checked="false">
+                        <span class="ad-tt-track">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </span>
+                        <span class="ad-tt-thumb"></span>
+                    </button>
+                </div>
+                <div class="ad-user-chip">
+                    <div class="ad-user-avatar" id="userAvatar">?</div>
+                    <div class="ad-user-info" id="currentUserEmail"></div>
+                </div>
+                <button id="logoutBtn" type="button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Sign out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Content -->
+        <div class="ad-content">
+            <!-- Mobile topbar -->
+            <div class="ad-topbar">
+                <button class="ad-hamburger" id="sidebarHamburger" aria-label="Open menu" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <span class="ad-topbar-title" id="topbarTitle">Dashboard</span>
+            </div>
+
+            <main class="ad-main">
+
+            <!-- Dashboard (Overview) panel -->
+            <section id="panel-dashboard" class="ad-panel active">
+                <div class="ad-dash-greeting">
+                    <div>
+                        <h2 id="dashGreeting">Welcome back</h2>
+                        <p>Here's what's happening across your site today.</p>
+                    </div>
+                    <span class="ad-dash-date" id="dashDate"></span>
+                </div>
+
+                <div class="ad-metric-grid" id="dashMetricGrid">
+                    <div class="ad-metric-card" data-tone="default">
+                        <span class="ad-metric-label">Total Products</span>
+                        <span class="ad-metric-value" id="metricProducts">—</span>
+                        <span class="ad-metric-sub">Across all categories</span>
+                        <div class="ad-metric-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                        </div>
+                    </div>
+                    <div class="ad-metric-card" data-tone="info">
+                        <span class="ad-metric-label">Activities</span>
+                        <span class="ad-metric-value" id="metricActivities">—</span>
+                        <span class="ad-metric-sub">Events & announcements</span>
+                        <div class="ad-metric-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </div>
+                    </div>
+                    <div class="ad-metric-card" data-tone="warning">
+                        <span class="ad-metric-label">Unread Messages</span>
+                        <span class="ad-metric-value" id="metricUnread">—</span>
+                        <span class="ad-metric-sub">Awaiting response</span>
+                        <div class="ad-metric-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                        </div>
+                    </div>
+                    <div class="ad-metric-card" data-tone="success">
+                        <span class="ad-metric-label">Facility Photos</span>
+                        <span class="ad-metric-value" id="metricFacilities">—</span>
+                        <span class="ad-metric-sub">In gallery</span>
+                        <div class="ad-metric-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ad-dash-grid">
+                    <div class="ad-chart-card">
+                        <div class="ad-chart-card-header">
+                            <h3 class="ad-chart-card-title">Products by Category</h3>
+                            <span class="ad-chart-card-sub">Distribution across product lines</span>
+                        </div>
+                        <div class="ad-chart-wrap">
+                            <canvas id="chartByCategory"></canvas>
+                        </div>
+                    </div>
+                    <div class="ad-chart-card">
+                        <div class="ad-chart-card-header">
+                            <h3 class="ad-chart-card-title">Recent Activity</h3>
+                            <span class="ad-chart-card-sub">Last 6 items</span>
+                        </div>
+                        <div class="ad-activity-list" id="dashActivityList">
+                            <p style="color:var(--ad-muted);font-size:.88rem;margin:.5rem 0;">Loading…</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products panel -->
+            <section id="panel-products" class="ad-panel">
+                <div class="ad-panel-head">
+                    <h2>Products</h2>
+                    <button id="newProductBtn" class="ad-btn-primary">+ New Product</button>
+                </div>
+                <div class="ad-search-row">
+                    <input id="productSearchInput" type="text" placeholder="Filter by name, category, or form…">
+                </div>
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Sub-category</th>
+                                <th>Form</th>
+                                <th>Type</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTbody">
+                            <tr><td colspan="7" class="empty">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ad-pagination" id="productsPagination"></div>
+            </section>
+
+            <!-- Inbox panel -->
+            <section id="panel-inbox" class="ad-panel">
+                <div class="ad-panel-head">
+                    <h2>Inbox</h2>
+                </div>
+                <div class="ad-search-row">
+                    <input id="inboxSearchInput" type="text" placeholder="Filter by name, email, subject, or category…">
+                </div>
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>From</th>
+                                <th>Subject</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="inboxTbody">
+                            <tr><td colspan="6" class="empty">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ad-pagination" id="inboxPagination"></div>
+            </section>
+
+            <!-- Activities panel -->
+            <section id="panel-activities" class="ad-panel">
+                <div class="ad-panel-head">
+                    <h2>Activities</h2>
+                    <button id="newActivityBtn" class="ad-btn-primary">+ New Activity</button>
+                </div>
+                <div class="ad-search-row">
+                    <input id="activitySearchInput" type="text" placeholder="Filter by title, category, or location…">
+                </div>
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Location</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="activitiesTbody">
+                            <tr><td colspan="6" class="empty">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ad-pagination" id="activitiesPagination"></div>
+            </section>
+
+            <!-- Audit Log panel -->
+            <section id="panel-audit" class="ad-panel">
+                <div class="ad-panel-head">
+                    <h2>Audit Log</h2>
+                    <button id="refreshAuditBtn" class="ad-btn-primary">Refresh</button>
+                </div>
+                <div class="ad-search-row">
+                    <input id="auditSearchInput" type="text" placeholder="Filter by action, entity, or admin email…">
+                </div>
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>When</th>
+                                <th>Admin</th>
+                                <th>Action</th>
+                                <th>Entity</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTbody">
+                            <tr><td colspan="5" class="empty">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ad-pagination" id="auditPagination"></div>
+            </section>
+
+            <!-- Homepage panel -->
+            <section id="panel-homepage" class="ad-panel">
+                <div class="ad-panel-head">
+                    <h2>Homepage Settings</h2>
+                    <button id="saveHomepageBtn" class="ad-btn-primary">Save Changes</button>
+                </div>
+                <form id="homepageForm" class="ad-homepage-form">
+                    <fieldset class="ad-fieldset">
+                        <legend>Hero Section</legend>
+                        <label>Hero Title
+                            <input name="heroTitle" placeholder="Welcome to JCS!">
+                        </label>
+                        <label>Hero Subtext
+                            <textarea name="heroSubtext" rows="3" placeholder="JCS's core businesses are…"></textarea>
+                        </label>
+                    </fieldset>
+
+                    <fieldset class="ad-fieldset">
+                        <legend>Featured Products (pick up to 6)</legend>
+                        <p class="ad-fieldset-hint">Select products to showcase on the homepage. Only the first 6 selected will be shown.</p>
+                        <div id="featuredPicker" class="ad-featured-picker">
+                            <p class="empty">Loading products…</p>
+                        </div>
+                    </fieldset>
+                </form>
+            </section>
+
+            <!-- About Page panel -->
+            <section id="panel-about" class="ad-panel">
+                <div class="ad-panel-head">
+                    <h2>About Page</h2>
+                    <button id="saveAboutBtn" class="ad-btn-primary">Save Changes</button>
+                </div>
+                <form id="aboutForm" class="ad-homepage-form">
+                    <fieldset class="ad-fieldset">
+                        <legend>Our Story</legend>
+                        <p class="ad-fieldset-hint">Three paragraphs that appear in the "Our Story" section.</p>
+                        <label>Paragraph 1
+                            <textarea name="story1" rows="4"></textarea>
+                        </label>
+                        <label>Paragraph 2
+                            <textarea name="story2" rows="4"></textarea>
+                        </label>
+                        <label>Paragraph 3
+                            <textarea name="story3" rows="4"></textarea>
+                        </label>
+                    </fieldset>
+
+                    <fieldset class="ad-fieldset">
+                        <legend>Mission &amp; Vision</legend>
+                        <label>Mission Statement
+                            <textarea name="missionText" rows="5"></textarea>
+                        </label>
+                        <label>Vision Statement
+                            <textarea name="visionText" rows="5"></textarea>
+                        </label>
+                    </fieldset>
+
+                    <fieldset class="ad-fieldset">
+                        <legend>Corporate Values</legend>
+                        <p class="ad-fieldset-hint">Five values shown on the About page. Icons stay fixed — only titles and descriptions are editable.</p>
+                        <div id="valuesEditor"></div>
+                    </fieldset>
+                </form>
+            </section>
+
+            <!-- Contact Info panel -->
+            <section id="panel-contact" class="ad-panel">
+                <div class="ad-panel-head">
+                    <h2>Contact Info</h2>
+                    <button id="saveContactBtn" class="ad-btn-primary">Save Changes</button>
+                </div>
+                <form id="contactForm" class="ad-homepage-form">
+                    <fieldset class="ad-fieldset">
+                        <legend>Address</legend>
+                        <label>Company Address
+                            <textarea name="address" rows="3" placeholder="12th Floor, Suite 1206 Antel Global Corporate Center, Julia Vargas Avenue, Ortigas Center, Pasig City, Philippines"></textarea>
+                        </label>
+                    </fieldset>
+
+                    <fieldset class="ad-fieldset">
+                        <legend>Phone Numbers</legend>
+                        <p class="ad-fieldset-hint">Up to three phone numbers shown on the contact page and in the footer.</p>
+                        <label>Phone 1
+                            <input name="phone1" placeholder="(632) 8687-4052">
+                        </label>
+                        <label>Phone 2
+                            <input name="phone2" placeholder="(632) 8687-9029">
+                        </label>
+                        <label>Phone 3
+                            <input name="phone3" placeholder="(632) 8687-9042">
+                        </label>
+                    </fieldset>
+
+                    <fieldset class="ad-fieldset">
+                        <legend>Email</legend>
+                        <label>Primary Email
+                            <input name="email" type="email" placeholder="info@jcschem.com">
+                        </label>
+                    </fieldset>
+
+                    <fieldset class="ad-fieldset">
+                        <legend>Business Hours</legend>
+                        <label>Hours Label
+                            <input name="hoursLabel" placeholder="Head Office">
+                        </label>
+                        <label>Hours
+                            <input name="hoursText" placeholder="Monday to Friday | 8:00 AM - 5:00 PM">
+                        </label>
+                    </fieldset>
+                </form>
+            </section>
+
+            <!-- Facilities panel -->
+            <section id="panel-facilities" class="ad-panel">
+                <div class="ad-panel-head">
+                    <h2>Facility Gallery</h2>
+                    <button id="newFacilityBtn" class="ad-btn-primary">+ New Facility Image</button>
+                </div>
+                <div class="ad-search-row">
+                    <input id="facilitySearchInput" type="text" placeholder="Filter by title or description…">
+                </div>
+                <div class="ad-table-wrap">
+                    <table class="ad-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Order</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="facilitiesTbody">
+                            <tr><td colspan="5" class="empty">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ad-pagination" id="facilitiesPagination"></div>
+            </section>
+
+            <!-- ── Settings panel ── -->
+            <section id="panel-settings" class="ad-panel">
+                <div class="ad-settings-card">
+                    <h3>Account</h3>
+                    <p class="ad-settings-sub">Your signed-in administrator profile.</p>
+                    <div class="ad-account-row">
+                        <span class="ad-account-row-label">Email</span>
+                        <span class="ad-account-row-value" id="settingsEmail">—</span>
+                    </div>
+                    <div class="ad-account-row">
+                        <span class="ad-account-row-label">Role</span>
+                        <span class="ad-account-row-value"><span class="ad-role-chip" id="settingsRole">—</span></span>
+                    </div>
+                    <div class="ad-account-row">
+                        <span class="ad-account-row-label">User&nbsp;ID</span>
+                        <span class="ad-account-row-value ad-account-uid" id="settingsUid">—</span>
+                    </div>
+                </div>
+
+                <div class="ad-settings-card">
+                    <h3>Change password</h3>
+                    <p class="ad-settings-sub">For your security, we'll re-verify your current password before applying the change.</p>
+                    <form id="passwordForm" class="ad-settings-form" autocomplete="off">
+                        <label>Current password
+                            <input type="password" name="currentPassword" id="currentPassword" required autocomplete="current-password" placeholder="Enter current password">
+                        </label>
+                        <div class="row-2">
+                            <label>New password
+                                <input type="password" name="newPassword" id="newPassword" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+                            </label>
+                            <label>Confirm new password
+                                <input type="password" name="confirmPassword" id="confirmPassword" required minlength="8" autocomplete="new-password" placeholder="Repeat new password">
+                            </label>
+                        </div>
+                        <p class="ad-form-hint">Use at least 8 characters. Mixing letters, numbers, and symbols keeps your account safer.</p>
+                        <div class="ad-settings-actions">
+                            <button type="reset" class="ad-btn-secondary">Clear</button>
+                            <button type="submit" class="ad-btn-primary" id="passwordSubmit">
+                                <span class="ad-btn-label">Update password</span>
+                                <span class="ad-spinner" hidden></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="ad-settings-card">
+                    <h3>Appearance</h3>
+                    <p class="ad-settings-sub">Switch between light and dark using the toggle in the sidebar. Your preference is saved on this device.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ── Product dialog ── -->
+    <dialog id="productDialog" class="ad-dialog">
+        <form id="productForm">
+            <h3 id="productDialogTitle">New Product</h3>
+            <input type="hidden" name="recordId">
+
+            <label>Name
+                <input name="name" required placeholder="e.g. Amotral 20%">
+            </label>
+
+            <div class="row-2">
+                <label>Category
+                    <select name="category" id="prodCategorySel" required></select>
+                </label>
+                <label>Sub-category
+                    <select name="subcat" id="prodSubcatSel"></select>
+                </label>
+            </div>
+
+            <div class="row-2">
+                <label>Animal Type
+                    <input name="type" placeholder="Poultry and Swine" required>
+                </label>
+                <label>Pharmaceutical Form
+                    <select name="form">
+                        <option value="Powder">Powder</option>
+                        <option value="Liquid">Liquid</option>
+                        <option value="Suspension">Suspension</option>
+                        <option value="Liquid Concentrate">Liquid Concentrate</option>
+                    </select>
+                </label>
+            </div>
+
+            <label>Short Description
+                <input name="description" placeholder="e.g. Antibacterial/Anti-Infective">
+            </label>
+
+            <label>Indication
+                <textarea name="indication" rows="3"
+                          placeholder="Mechanism of action / therapeutic indication"></textarea>
+            </label>
+
+            <label>Storage
+                <textarea name="storage" rows="2"
+                          placeholder="e.g. Store in a cool, dry place not exceeding 30°C."></textarea>
+            </label>
+
+            <label>Packaging
+                <input name="packaging" placeholder="e.g. Kraft Bag 25 kg">
+            </label>
+
+            <label>Product Image
+                <input type="file" name="imageFile" accept="image/*" id="prodImageInput">
+                <img id="prodPreview" class="preview" hidden alt="Preview">
+            </label>
+
+            <div class="ad-dialog-buttons">
+                <button type="button" id="productCancel">Cancel</button>
+                <button type="submit" id="productSubmit">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ── Activity dialog ── -->
+    <dialog id="activityDialog" class="ad-dialog">
+        <form id="activityForm">
+            <h3 id="activityDialogTitle">New Activity</h3>
+            <input type="hidden" name="recordId">
+
+            <label>Title
+                <input name="title" required placeholder="e.g. 38th PhilSan Annual Convention">
+            </label>
+
+            <div class="row-2">
+                <label>Category
+                    <select name="category">
+                        <option value="Corporate">Corporate</option>
+                        <option value="Convention">Convention</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Community">Community</option>
+                    </select>
+                </label>
+                <label>Event Date
+                    <input name="date" type="date" required>
+                </label>
+            </div>
+
+            <label>Date Label (human-readable)
+                <input name="dateLabel" placeholder="e.g. September 30, 2025 (or a range)">
+            </label>
+
+            <label>Location
+                <input name="location" placeholder="e.g. Okada Manila, Parañaque City">
+            </label>
+
+            <label>Excerpt (shown in share previews)
+                <input name="excerpt" placeholder="Short 1-sentence summary">
+            </label>
+
+            <label>Body (HTML allowed — use &lt;p&gt; &lt;br&gt; &lt;strong&gt;)
+                <textarea name="body" rows="10"
+                          placeholder="<p>Full article content…</p>"></textarea>
+            </label>
+
+            <label>Cover Image
+                <input type="file" name="imageFile" accept="image/*" id="actImageInput">
+                <img id="actPreview" class="preview" hidden alt="Preview">
+            </label>
+
+            <div class="ad-dialog-buttons">
+                <button type="button" id="activityCancel">Cancel</button>
+                <button type="submit" id="activitySubmit">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ── Facility dialog ── -->
+    <dialog id="facilityDialog" class="ad-dialog">
+        <form id="facilityForm">
+            <h3 id="facilityDialogTitle">New Facility Image</h3>
+            <input type="hidden" name="recordId">
+
+            <label>Title
+                <input name="title" required placeholder="e.g. Manufacturing Floor">
+            </label>
+
+            <label>Description
+                <textarea name="description" rows="3" placeholder="Short description shown in the gallery modal"></textarea>
+            </label>
+
+            <label>Display Order
+                <input name="order" type="number" min="0" step="1" value="0">
+            </label>
+
+            <label>Facility Image
+                <input type="file" name="imageFile" accept="image/*" id="facImageInput">
+                <img id="facPreview" class="preview" hidden alt="Preview">
+            </label>
+
+            <div class="ad-dialog-buttons">
+                <button type="button" id="facilityCancel">Cancel</button>
+                <button type="submit" id="facilitySubmit">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- ── Message detail dialog ── -->
+    <dialog id="messageDialog" class="ad-dialog">
+        <div style="padding:1.6rem 1.8rem 1.4rem;max-height:88vh;overflow-y:auto">
+            <h3 id="messageDialogTitle" style="margin:0 0 1rem;color:var(--ad-red)"></h3>
+            <div class="ad-msg-detail">
+                <div class="ad-msg-row"><span class="ad-msg-label">From</span><span id="msgFrom"></span></div>
+                <div class="ad-msg-row"><span class="ad-msg-label">Email</span><span id="msgEmail"></span></div>
+                <div class="ad-msg-row"><span class="ad-msg-label">Phone</span><span id="msgPhone"></span></div>
+                <div class="ad-msg-row"><span class="ad-msg-label">Category</span><span id="msgCategory"></span></div>
+                <div class="ad-msg-row"><span class="ad-msg-label">Date</span><span id="msgDate"></span></div>
+                <div class="ad-msg-row ad-msg-body-row">
+                    <span class="ad-msg-label">Message</span>
+                    <p id="msgBody" style="margin:.4rem 0 0;white-space:pre-wrap"></p>
+                </div>
+            </div>
+            <div class="ad-dialog-buttons">
+                <button type="button" id="msgReplyBtn" class="ad-btn-primary" style="margin-right:auto">Reply via Email</button>
+                <button type="button" id="msgDeleteBtn" style="color:var(--ad-red);border-color:#f2c2c4">Delete</button>
+                <button type="button" id="msgCloseBtn">Close</button>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- ── Confirm delete dialog ── -->
+    <dialog id="confirmDeleteDialog" class="ad-dialog" style="width:min(400px,90vw)">
+        <div style="padding:1.6rem 1.8rem 1.4rem">
+            <h3 style="margin:0 0 .6rem;color:var(--ad-red)">Confirm Delete</h3>
+            <p id="confirmDeleteMsg" style="margin:0 0 1.2rem;font-size:.95rem"></p>
+            <div class="ad-dialog-buttons">
+                <button type="button" id="confirmDeleteCancel">Cancel</button>
+                <button type="button" id="confirmDeleteOk" style="background:var(--ad-red);color:#fff;border-color:var(--ad-red);font-weight:600">Delete</button>
+            </div>
+        </div>
+    </dialog>
+
+    <div id="toast" class="ad-toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script type="module" src="admin.js"></script>
+</body>
+
+</html>

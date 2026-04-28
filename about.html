@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn about JCS Chemical Industries Inc. — Philippine manufacturer of animal health and nutrition products for swine and poultry since its founding.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="About JCS Chemical Industries">
+    <meta property="og:description" content="The story of JCS — a Philippine manufacturer of animal health and nutrition products for swine and poultry.">
+    <meta property="og:image" content="images/logo/logored.png">
+    <title>About | JCS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo/logoplain.png" alt="JCS Logo" class="logo">
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="about.html" class="nav-link active">About</a></li>
+                <li class="nav-item" id="productsNavItem">
+                    <a href="products.html" class="nav-link">Products <span class="nav-arrow">▼</span></a>
+                    <ul class="dropdown-l1" id="productsDropdown">
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="vitamins">Vitamins <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="vitamins-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="vitamins-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="vitamins-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="basemixes">Basemixes</a></li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="antibiotics">Antibiotics <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="antibiotics-premix">Premixes</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="feed-additives">Feed Additives</a></li>
+                        <li><a href="products.html" data-filter="disinfectants">Disinfectants</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="activities.html" class="nav-link">Activities</a></li>
+                <li class="nav-item"><a href="facilities.html" class="nav-link">Facilities</a></li>
+                <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <img src="images/header/about.png" alt="JCS Facility" class="page-header-image">
+        <div class="page-header-overlay"></div>
+        <div class="page-header-content">
+            <div class="container">
+                <h1 class="animate-on-scroll">About JCS</h1>
+                <p class="animate-on-scroll">Understanding our commitment to animal health and pharmaceutical excellence</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Company Overview -->
+    <section class="content-section">
+        <div class="container">
+            <div class="content-grid-2 reveal">
+                <div class="content-text">
+                    <h2>Our Story</h2>
+                    <div id="storyContent"></div>
+                </div>
+                <!--<div class="content-image">
+                    <img src="images/plant.front.PNG" alt="Company facility">
+                </div>-->
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission & Vision -->
+    <section class="mission-vision-section">
+        <div class="container">
+            <div class="mission-vision-grid reveal-stagger">
+                <div class="mission-card">
+                    <div class="mv-icon mission">
+                        <img src="images/icons/white/icons8-mission-50.png" alt="mission" class="icon-img replaceable">
+                    </div>
+                    <h3>Mission</h3>
+                    <p id="missionText"></p>
+                </div>
+                <div class="vision-card">
+                    <div class="mv-icon vision">
+                        <img src="images/icons/white/icons8-vision-50.png" alt="vision" class="icon-img replaceable">
+                    </div>
+                    <h3>Vision</h3>
+                    <p id="visionText"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Values -->
+    <section class="values-detail-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Corporate Values</h2>
+                <p>Principles that guide our operations and partnerships</p>
+            </div>
+
+            <div class="values-detail-grid reveal-stagger" id="valuesGrid"></div>
+        </div>
+    </section>
+
+    <!-- Achievements -->
+    <!--<section class="achievements-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Achievements & Certifications</h2>
+                <p>Recognition of our commitment to excellence</p>
+            </div>
+
+            <div class="achievements-grid">
+                <div class="achievement-card">
+                    <div class="achievement-icon">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='40'%3E%3Ccircle%20cx='20'%20cy='20'%20r='18'%20fill='%23E3141B'/%3E%3C/svg%3E" alt="trophy" class="icon-img replaceable">
+                    </div>
+                    <h4>ISO 9001:2015</h4>
+                    <p>Certified quality management system</p>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='40'%3E%3Ccircle%20cx='20'%20cy='20'%20r='18'%20fill='%23E3141B'/%3E%3C/svg%3E" alt="certificate" class="icon-img replaceable">
+                    </div>
+                    <h4>GMP Compliant</h4>
+                    <p>Good Manufacturing Practices certification</p>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='40'%3E%3Ccircle%20cx='20'%20cy='20'%20r='18'%20fill='%23E3141B'/%3E%3C/svg%3E" alt="check" class="icon-img replaceable">
+                    </div>
+                    <h4>FSSAI Approved</h4>
+                    <p>Food Safety and Standards Authority approval</p>
+                </div>
+                <div class="achievement-card">
+                    <div class="achievement-icon">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='40'%3E%3Ccircle%20cx='20'%20cy='20'%20r='18'%20fill='%23E3141B'/%3E%3C/svg%3E" alt="shield" class="icon-img replaceable">
+                    </div>
+                    <h4>EPA Registered</h4>
+                    <p>Environmental Protection Agency registered products</p>
+                </div>
+            </div>
+        </div>
+    </section>-->
+
+    <!-- Footer -->
+    <div id="footer-placeholder"></div>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const VALUE_ICONS = [
+            "images/icons/white/icons8-church-100.png",
+            "images/icons/white/icons8-trust-100.png",
+            "images/icons/white/icons8-integrity-100.png",
+            "images/icons/white/icons8-family-100.png",
+            "images/icons/white/icons8-user-groups-100.png"
+        ];
+
+        const DEFAULTS = {
+            story: [
+                "JCS\u2019s core businesses are the manufacture and distribution of locally blended animal health and nutrition products, and the trade of imported products.",
+                "It was in 1996 when JCS Chemical Industries Inc. was formed. Its primary products were cosmetics, household and industrial cleaning agents and similar products. JCS also caters to clients requiring custom-made products to suit their needs and specifications. Veterinary and animal nutrition technical supports are valuable services that JCS offers to its patrons nationwide.",
+                "Equipped with experience from years of running GSD Marketing, an affiliate company, the owners had a glimpse of a more lucrative undertaking for JCS. At the helm of both companies and no stranger from the ins and outs of the animal industry, Dr. Jerry C. Valdez, DVM carefully shifted JCS to manufacture and distribute local counterparts of the saleable yet pricey branded imported feed additives like antibiotics, soluble powders, oral solutions and disinfectants for swine and poultry operations."
+            ],
+            mission: "We commit to provide the animal industry with innovative, quality, consistent health and nutrition products for animals for human consumption enabling our customers to raise their livestock in a cost-effective and sustainable manner. We commit to produce animal-safe and reliable animal care products that complement its animal health and nutrition line in providing animals\u2014agricultural and pet, alike\u2014with sanitizing and hygienic solutions.",
+            vision: "To be one of the top companies in the manufacture and toll-manufacture of products for animal health, animal nutrition, and animal care. We shall be driven by highly competent, dynamic and innovative people who are committed to provide world class quality products and technical services using efficient and effective processes that are custom-tailored to the ever changing demands of our customers.",
+            values: [
+                { title: "God-fearing",           description: "JCS stands for Jesus Christ Savior. We strive to do things for the greater glory of God, from Whom all good things come from." },
+                { title: "Commitment",            description: "We make true to our promise and be accountable. We shall demonstrate responsibility to society and the environment." },
+                { title: "Integrity",             description: "We do what is right. We believe in profit with honor. We say what we mean and we mean what we say." },
+                { title: "Family",                description: "We help our people succeed. We believe in treating each other with respect. We cultivate a culture that recognizes the individuality and contributions of each of our employees, helping them to become productive and responsible members of society." },
+                { title: "Social Responsibility", description: "We do our part in building the nation\u2014both indirectly and directly. Our products help ensure sustainability in the country\u2019s agriculture. We strive to give back to the community, take part in philanthropic causes, and provide social value. We make a positive impact in the world that we live in." }
+            ]
+        };
+
+        const ABOUT_CACHE_KEY = "jcs_about_cache";
+        const CACHE_TTL_MS = 60 * 60 * 1000;
+
+        function esc(s = "") {
+            return String(s).replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        function render(cfg) {
+            const story = (Array.isArray(cfg.story) && cfg.story.length ? cfg.story : DEFAULTS.story);
+            document.getElementById("storyContent").innerHTML =
+                story.map(p => `<p>${esc(p)}</p>`).join("");
+
+            document.getElementById("missionText").textContent = cfg.mission || DEFAULTS.mission;
+            document.getElementById("visionText").textContent  = cfg.vision  || DEFAULTS.vision;
+
+            const values = (Array.isArray(cfg.values) && cfg.values.length ? cfg.values : DEFAULTS.values);
+            document.getElementById("valuesGrid").innerHTML = values.slice(0, 5).map((v, i) => `
+                <div class="value-item">
+                    <div class="value-icon">
+                        <img src="${VALUE_ICONS[i] || VALUE_ICONS[0]}" alt="icon" class="icon-img replaceable">
+                    </div>
+                    <h4>${esc(v.title || "")}</h4>
+                    <p>${esc(v.description || "")}</p>
+                </div>
+            `).join("");
+        }
+
+        (async function loadAbout() {
+            try {
+                const cached = JSON.parse(localStorage.getItem(ABOUT_CACHE_KEY));
+                if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+                    render(cached.data);
+                }
+            } catch (_) {}
+
+            try {
+                const snap = await getDoc(doc(db, "site_content", "about"));
+                const data = snap.exists() ? snap.data() : {};
+                render(data);
+                try { localStorage.setItem(ABOUT_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+            } catch (err) {
+                console.error("About fetch failed:", err);
+                if (!document.getElementById("storyContent").innerHTML) render({});
+            }
+        })();
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>

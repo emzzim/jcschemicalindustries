@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contact JCS Chemical Industries Inc. — inquiries, sales, careers, and partnerships. Pasig City, Philippines.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Contact | JCS Chemical Industries">
+    <meta property="og:description" content="Get in touch with our team for inquiries and support.">
+    <meta property="og:image" content="images/logo/logored.png">
+    <title>Contact Us | JCS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://firestore.googleapis.com">
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <img src="images/logo/logoplain.png" alt="JCS Logo" class="logo">
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                <li class="nav-item" id="productsNavItem">
+                    <a href="products.html" class="nav-link">Products <span class="nav-arrow">▼</span></a>
+                    <ul class="dropdown-l1" id="productsDropdown">
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="vitamins">Vitamins <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="vitamins-premixes">Premixes</a></li>
+                                <li><a href="products.html" data-filter="vitamins-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="vitamins-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="basemixes">Basemixes</a></li>
+                        <li class="has-submenu">
+                            <a href="products.html" data-filter="antibiotics">Antibiotics <span class="nav-arrow">▶</span></a>
+                            <ul class="dropdown-l2">
+                                <li><a href="products.html" data-filter="antibiotics-premix">Premixes</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-powders">Water Soluble Powders</a></li>
+                                <li><a href="products.html" data-filter="antibiotics-oral-solutions">Oral Solutions</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="products.html" data-filter="feed-additives">Feed Additives</a></li>
+                        <li><a href="products.html" data-filter="disinfectants">Disinfectants</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="activities.html" class="nav-link">Activities</a></li>
+                <li class="nav-item"><a href="facilities.html" class="nav-link">Facilities</a></li>
+                <li class="nav-item"><a href="contact.html" class="nav-link active">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+    <!-- Page Header -->
+    <section class="page-header">
+        <img src="images/header/contact.png" alt="JCS Facility" class="page-header-image">
+        <div class="page-header-overlay"></div>
+        <div class="page-header-content">
+            <div class="container">
+                <h1 class="animate-on-scroll">Contact Us</h1>
+                <p class="animate-on-scroll">Get in touch with our team for inquiries and support</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Content -->
+    <section class="content-section">
+        <div class="container">
+            <div class="contact-grid reveal">
+                <!-- Contact Info -->
+                <div class="contact-info-section">
+
+                    <div class="contact-items">
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <img src="images/icons/red/icons8-address-50.png"
+                                    alt="map" class="icon-img replaceable">
+                            </div>
+                            <div>
+                                <h4>Address</h4>
+                                <p id="contactAddress"></p>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <img src="images/icons/red/icons8-phone-50.png" alt="phone" class="icon-img replaceable">
+                            </div>
+                            <div>
+                                <h4>Phone</h4>
+                                <div id="contactPhones"></div>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <img src="images/icons/red/icons8-email-50.png"
+                                    alt="email" class="icon-img replaceable">
+                            </div>
+                            <div class="contact-email">
+                                <h4>Email</h4>
+                                <p id="contactEmail"></p>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <div class="contact-icon">
+                                <img src="images/icons/red/icons8-meeting-time-50.png"
+                                    alt="clock" class="icon-img replaceable">
+                            </div>
+                            <div>
+                                <h4>Business Hours</h4>
+                                <p id="contactHours"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="contact-form-section">
+                    <h2>Send us a Message</h2>
+                    <form id="contactForm">
+                        <div id="formFeedback" class="form-feedback" style="display:none;"></div>
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subject">Subject *</label>
+                            <input type="text" id="subject" name="subject" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" name="category" required>
+                                <option disabled selected hidden>Select an option</option>
+                                <option>Inquiry</option>
+                                <option>Career</option>
+                                <option>Products</option>
+                                <option>Sales</option>
+                                <option>Complaint</option>
+                                <option>Others</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="message">Message *</label>
+                            <textarea id="message" name="message" rows="5" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg">Send Message</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Map Section -->
+            <div class="map-section reveal">
+                <h2>Location</h2>
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3861.2688139952406!2d121.06028827497363!3d14.583752485900604!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3397c816c53ed651%3A0x5fb7bdbb7e0290b2!2sJCS%20Chemical%20Industries%2C%20Inc!5e0!3m2!1sen!2sph!4v1771232565608!5m2!1sen!2sph"
+                    width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+    </section>
+
+    <!-- Footer -->
+    <div id="footer-placeholder"></div>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const DEFAULTS = {
+            address: "12th Floor, Suite 1206 Antel Global Corporate Center, Julia Vargas Avenue, Ortigas Center, Pasig City, Philippines",
+            phones: ["(632) 8687-4052", "(632) 8687-9029", "(632) 8687-9042"],
+            email: "info@jcschem.com",
+            hoursLabel: "Head Office",
+            hoursText: "Monday to Friday | 8:00 AM - 5:00 PM"
+        };
+
+        const CONTACT_INFO_CACHE_KEY = "jcs_contact_info_cache";
+        const CACHE_TTL_MS = 60 * 60 * 1000;
+
+        function esc(s = "") {
+            return String(s).replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        function telHref(phone) {
+            return "tel:" + phone.replace(/[^0-9+]/g, "");
+        }
+
+        function render(cfg) {
+            const address = cfg.address || DEFAULTS.address;
+            document.getElementById("contactAddress").innerHTML = esc(address).replace(/,\s*/g, ",<br>");
+
+            const phones = (Array.isArray(cfg.phones) && cfg.phones.length ? cfg.phones : DEFAULTS.phones);
+            document.getElementById("contactPhones").innerHTML = phones
+                .map(p => `<p><a href="${esc(telHref(p))}">${esc(p)}</a></p>`).join("");
+
+            const email = cfg.email || DEFAULTS.email;
+            document.getElementById("contactEmail").innerHTML =
+                `<a href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}" target="_blank">${esc(email)}</a>`;
+
+            const label = cfg.hoursLabel || DEFAULTS.hoursLabel;
+            const hours = cfg.hoursText || DEFAULTS.hoursText;
+            document.getElementById("contactHours").innerHTML =
+                `${esc(label)}<br>${esc(hours)}`;
+        }
+
+        (async function loadContactInfo() {
+            try {
+                const cached = JSON.parse(localStorage.getItem(CONTACT_INFO_CACHE_KEY));
+                if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+                    render(cached.data);
+                }
+            } catch (_) {}
+
+            try {
+                const snap = await getDoc(doc(db, "site_content", "contact"));
+                const data = snap.exists() ? snap.data() : {};
+                render(data);
+                try { localStorage.setItem(CONTACT_INFO_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+            } catch (err) {
+                console.error("Contact info fetch failed:", err);
+                if (!document.getElementById("contactAddress").innerHTML) render({});
+            }
+        })();
+    </script>
+    <script src="script.js"></script>
+</body>
+
+</html>
